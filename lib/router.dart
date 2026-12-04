@@ -78,6 +78,10 @@ import 'package:ustadia_user_app/features/profile/presentation/pages/family_soci
 import 'package:ustadia_user_app/features/reels/data/models/reel_post_model.dart';
 import 'package:ustadia_user_app/features/reels/presentation/pages/reel_user_profile_page.dart';
 import 'package:ustadia_user_app/features/reels/presentation/pages/reels_page.dart';
+import 'package:ustadia_user_app/features/practice/data/services/word_rain_engine.dart';
+import 'package:ustadia_user_app/features/practice/presentation/pages/word_rain/word_rain_play_page.dart';
+import 'package:ustadia_user_app/features/practice/presentation/pages/word_rain/word_rain_result_page.dart';
+import 'package:ustadia_user_app/features/practice/presentation/pages/word_rain/word_rain_start_page.dart';
 import 'package:ustadia_user_app/features/splash/presentation/pages/splash_page.dart';
 import 'package:ustadia_user_app/features/word_forge/word_forge.dart';
 import 'package:ustadia_user_app/injection_container.dart';
@@ -163,6 +167,11 @@ const speedMixPath = 'speed-mix';
 const speedMixPlayPath = 'play';
 const speedMixResultPath = 'result';
 
+// Word Rain: start -> play -> result
+const wordRainPath = 'word-rain';
+const wordRainPlayPath = 'play';
+const wordRainResultPath = 'result';
+
 // Profile
 const leaderboardPath = 'leaderboard';
 const notificationsPath = 'notifications';
@@ -194,6 +203,9 @@ const listenTapRoute = '$practiceRoute/$listenTapPath';
 const speedMixRoute = '$practiceRoute/$speedMixPath';
 const speedMixPlayRoute = '$speedMixRoute/$speedMixPlayPath';
 const speedMixResultRoute = '$speedMixRoute/$speedMixResultPath';
+const wordRainRoute = '$practiceRoute/$wordRainPath';
+const wordRainPlayRoute = '$wordRainRoute/$wordRainPlayPath';
+const wordRainResultRoute = '$wordRainRoute/$wordRainResultPath';
 
 const leaderboardRoute = '$profileRoute/$leaderboardPath';
 const notificationsRoute = '$profileRoute/$notificationsPath';
@@ -643,6 +655,31 @@ final appRouter = GoRouter(
                     transitionsBuilder: (_, animation, __, child) =>
                         WordForgeFadeTransition(animation: animation, child: child),
                   ),
+                ),
+
+                /// Word Rain: start -> play -> result
+                GoRoute(
+                  path: wordRainPath,
+                  parentNavigatorKey: _rootKey,
+                  builder: (_, __) => const WordRainStartPage(),
+                  routes: [
+                    GoRoute(
+                      path: wordRainPlayPath,
+                      parentNavigatorKey: _rootKey,
+                      builder: (_, state) => WordRainPlayPage(
+                          level: state.extra is WordRainLevel
+                              ? state.extra as WordRainLevel
+                              : WordRainLevel.a1),
+                    ),
+                    GoRoute(
+                      path: wordRainResultPath,
+                      parentNavigatorKey: _rootKey,
+                      redirect: (_, state) =>
+                          state.extra is WordRainResultParams ? null : wordRainRoute,
+                      builder: (_, state) =>
+                          WordRainResultPage(params: state.extra as WordRainResultParams),
+                    ),
+                  ],
                 ),
 
                 /// SpeedMix: start -> play/result

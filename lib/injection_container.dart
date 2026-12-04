@@ -52,6 +52,7 @@ import 'package:ustadia_user_app/features/notifications/data/datasources/notific
 import 'package:ustadia_user_app/features/notifications/data/services/notification_badge_store.dart';
 import 'package:ustadia_user_app/features/notifications/presentation/bloc/notifications_bloc/notifications_bloc.dart';
 import 'package:ustadia_user_app/features/practice/data/datasources/practice_remote_data_source.dart';
+import 'package:ustadia_user_app/features/practice/data/datasources/word_rain_words_source.dart';
 import 'package:ustadia_user_app/features/practice/presentation/bloc/monkey_type_practices_bloc/monkey_type_practices_bloc.dart';
 import 'package:ustadia_user_app/features/practice/presentation/bloc/monkey_type_session_bloc/monkey_type_session_bloc.dart';
 import 'package:ustadia_user_app/features/practice/presentation/bloc/practice_flashcard_sets_bloc/practice_flashcard_sets_bloc.dart';
@@ -172,6 +173,9 @@ Future<void> initDependencies() async {
   sl.registerFactory(() => MonkeyTypePracticesBloc(practiceRemoteDataSource: sl()));
   sl.registerFactory(
       () => MonkeyTypeSessionBloc(practiceRemoteDataSource: sl(), profileStatisticsStore: sl()));
+
+  // Features - Word Rain (offline game; words come from the shipped word bank)
+  sl.registerLazySingleton<WordRainWordsSource>(() => WordRainWordsSource());
 
   // Features - Word Forge (self-contained game module; only its ports are wired here)
   // Saves: local first, synced to /students/word-forge/saves per student.
