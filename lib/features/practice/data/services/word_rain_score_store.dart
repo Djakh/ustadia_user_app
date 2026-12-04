@@ -20,6 +20,14 @@ class WordRainScoreStore {
     return true;
   }
 
+  /// Raises the best of [level] to [score] (a best from the backend) without
+  /// counting it as a new best. Returns true when it changed.
+  Future<bool> mergeBest(WordRainLevel level, int score) async {
+    if (score <= bestScore(level)) return false;
+    await preferences.setInt('$_bestKeyPrefix${level.name}', score);
+    return true;
+  }
+
   WordRainLevel lastLevel() => WordRainLevelX.parse(preferences.getString(_levelKey));
 
   Future<void> saveLevel(WordRainLevel level) => preferences.setString(_levelKey, level.name);

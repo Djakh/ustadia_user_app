@@ -1037,5 +1037,7 @@
   "Keep practicing": "Mashq qilishda davom eting",
   "points": "ball",
   "Could not load words": "So‘zlarni yuklab bo‘lmadi",
-  "Play now": "O‘ynash"
+  "Play now": "O‘ynash",
+  "XP will be added when you are online": "XP internet bo‘lganda qo‘shiladi",
+  "Daily Word Rain XP limit reached": "Word Rain uchun kunlik XP limiti tugadi"
 }

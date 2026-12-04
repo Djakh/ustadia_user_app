@@ -13,6 +13,7 @@ import 'package:ustadia_user_app/core/widgets/buttons/button.dart';
 import 'package:ustadia_user_app/features/practice/data/datasources/word_rain_words_source.dart';
 import 'package:ustadia_user_app/features/practice/data/services/word_rain_engine.dart';
 import 'package:ustadia_user_app/features/practice/data/services/word_rain_score_store.dart';
+import 'package:ustadia_user_app/features/practice/data/services/word_rain_sync.dart';
 import 'package:ustadia_user_app/features/practice/presentation/pages/word_rain/word_rain_result_page.dart';
 import 'package:ustadia_user_app/features/practice/presentation/widgets/word_rain/word_rain_emblem.dart';
 import 'package:ustadia_user_app/injection_container.dart';
@@ -122,10 +123,15 @@ class WordRainPlayPageState extends State<WordRainPlayPage>
     ticker.stop();
     final result = game.result;
     final isNewBest = await scoreStore.submit(widget.level, result.score);
+    // XP and the server best arrive on the result page; offline games wait in a queue.
+    final submission = sl.isRegistered<WordRainSync>() ? sl<WordRainSync>().report(result) : null;
     if (!mounted) return;
     context.pushReplacement(wordRainResultRoute,
         extra: WordRainResultParams(
-            result: result, bestScore: scoreStore.bestScore(widget.level), isNewBest: isNewBest));
+            result: result,
+            bestScore: scoreStore.bestScore(widget.level),
+            isNewBest: isNewBest,
+            submission: submission));
   }
 
   void onDropTap(WordRainDrop drop, Offset center) {

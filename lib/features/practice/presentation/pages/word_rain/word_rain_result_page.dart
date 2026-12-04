@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ustadia_user_app/assets/themes/app_colors.dart';
@@ -6,6 +8,7 @@ import 'package:ustadia_user_app/core/extensions/build_context_extension.dart';
 import 'package:ustadia_user_app/core/widgets/boxes/primary_box.dart';
 import 'package:ustadia_user_app/core/widgets/buttons/button.dart';
 import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
+import 'package:ustadia_user_app/features/practice/data/models/word_rain_session.dart';
 import 'package:ustadia_user_app/features/practice/data/models/word_rain_word.dart';
 import 'package:ustadia_user_app/features/practice/data/services/word_rain_engine.dart';
 import 'package:ustadia_user_app/features/practice/presentation/widgets/word_rain/word_rain_emblem.dart';
@@ -16,8 +19,12 @@ class WordRainResultParams {
   final int bestScore;
   final bool isNewBest;
 
+  /// The backend's answer for this game (XP, best across devices); null
+  /// when it is not reported, completes with null while offline.
+  final Future<WordRainSubmission?>? submission;
+
   const WordRainResultParams(
-      {required this.result, required this.bestScore, required this.isNewBest});
+      {required this.result, required this.bestScore, required this.isNewBest, this.submission});
 }
 
 class WordRainResultPage extends StatelessWidget {
@@ -59,11 +66,54 @@ class WordRainResultPage extends StatelessWidget {
         ),
       );
 
-  Widget scoreBlock(BuildContext context) => Column(
+  Widget pill(BuildContext context, IconData icon, String text, Color color, Color background) =>
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        decoration: BoxDecoration(color: background, borderRadius: Style.border32),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 18, color: color),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(text,
+                  textAlign: TextAlign.center,
+                  style: Style.small3w4(context).copyWith(color: color, fontWeight: FontWeight.w700)),
+            ),
+          ],
+        ),
+      );
+
+  /// XP from the backend, or why there is none.
+  Widget? xpNote(BuildContext context, AsyncSnapshot<WordRainSubmission?> snapshot) {
+    if (params.submission == null || snapshot.connectionState != ConnectionState.done) return null;
+    final submission = snapshot.data;
+    if (submission == null) {
+      if (result.correct == 0) return null;
+      return pill(context, Icons.cloud_off_rounded, 'XP will be added when you are online'.tr(),
+          AppColors.gray500, AppColors.gray200);
+    }
+    if (submission.xpAwarded > 0) {
+      return pill(context, Icons.bolt_rounded,
+          '+${'{xp} XP'.tr(namedArgs: {'xp': '${submission.xpAwarded}'})}', AppColors.primary,
+          AppColors.primary.withValues(alpha: 0.12));
+    }
+    if (submission.reachedDailyCap) {
+      return pill(context, Icons.bolt_rounded, 'Daily Word Rain XP limit reached'.tr(),
+          AppColors.gray500, AppColors.gray200);
+    }
+    return null;
+  }
+
+  Widget scoreBlock(BuildContext context, AsyncSnapshot<WordRainSubmission?> snapshot) {
+    final note = xpNote(context, snapshot);
+    // A best from another device beats this game: no badge then.
+    final isNewBest = params.isNewBest && (snapshot.data?.isNewBest ?? true);
+    return Column(
         children: [
           const WordRainEmblem(size: 88),
           const SizedBox(height: 14),
-          if (params.isNewBest) ...[newBestBadge(context), const SizedBox(height: 10)],
+          if (isNewBest) ...[newBestBadge(context), const SizedBox(height: 10)],
           Text(headline.tr(), style: Style.body2w6(context, color: TextColorRole.greyColor)),
           const SizedBox(height: 4),
           TweenAnimationBuilder<int>(
@@ -74,8 +124,10 @@ class WordRainResultPage extends StatelessWidget {
                 style: Style.headline7w7(context).copyWith(color: AppColors.primary)),
           ),
           Text('points'.tr(), style: Style.small3w4(context, color: TextColorRole.greyColor)),
+          if (note != null) ...[const SizedBox(height: 10), note],
         ],
       );
+  }
 
   Widget statTile(BuildContext context, IconData icon, Color color, String value, String label) =>
       Expanded(
@@ -96,7 +148,7 @@ class WordRainResultPage extends StatelessWidget {
         ),
       );
 
-  Widget stats(BuildContext context) => Column(
+  Widget stats(BuildContext context, int bestScore) => Column(
         children: [
           Row(children: [
             statTile(context, Icons.check_circle_rounded, AppColors.primary, '${result.correct}',
@@ -111,7 +163,7 @@ class WordRainResultPage extends StatelessWidget {
                 'x${result.bestCombo}', 'Best combo'),
             const SizedBox(width: 10),
             statTile(context, Icons.emoji_events_rounded, const Color(0xFFB45309),
-                '${params.bestScore}', 'Best score'),
+                '$bestScore', 'Best score'),
           ]),
         ],
       );
@@ -175,12 +227,14 @@ class WordRainResultPage extends StatelessWidget {
           onBack: () => done(context),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-            child: Column(
+            child: FutureBuilder<WordRainSubmission?>(
+              future: params.submission,
+              builder: (context, snapshot) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                scoreBlock(context),
+                scoreBlock(context, snapshot),
                 const SizedBox(height: 20),
-                stats(context),
+                stats(context, math.max(params.bestScore, snapshot.data?.bestScore ?? 0)),
                 const SizedBox(height: 20),
                 if (result.reviewWords.isNotEmpty) ...[review(context), const SizedBox(height: 12)],
                 Button.primary(onTap: () => playAgain(context), text: 'Play again'.tr()),
@@ -188,6 +242,7 @@ class WordRainResultPage extends StatelessWidget {
                 Button.border(onTap: () => done(context), text: 'Done'.tr()),
                 const SizedBox(height: 16),
               ],
+            ),
             ),
           ),
         ),

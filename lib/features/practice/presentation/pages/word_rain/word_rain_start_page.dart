@@ -10,6 +10,7 @@ import 'package:ustadia_user_app/features/practice/data/datasources/word_rain_wo
 import 'package:ustadia_user_app/features/practice/data/models/word_rain_word.dart';
 import 'package:ustadia_user_app/features/practice/data/services/word_rain_engine.dart';
 import 'package:ustadia_user_app/features/practice/data/services/word_rain_score_store.dart';
+import 'package:ustadia_user_app/features/practice/data/services/word_rain_sync.dart';
 import 'package:ustadia_user_app/features/practice/presentation/widgets/word_rain/word_rain_emblem.dart';
 import 'package:ustadia_user_app/injection_container.dart';
 import 'package:ustadia_user_app/router.dart';
@@ -26,10 +27,39 @@ class WordRainStartPageState extends State<WordRainStartPage> {
   late WordRainLevel level = scoreStore.lastLevel();
   late Future<List<WordRainWord>> wordsFuture = sl<WordRainWordsSource>().load();
 
+  @override
+  void initState() {
+    super.initState();
+    syncWithServer();
+  }
+
   /// --- Methods ---
+
+  /// Gets the words admins edited, sends games played offline and takes bests
+  /// set on other devices.
+  Future<void> syncWithServer() async {
+    final wordsChanged = await sl<WordRainWordsSource>().refresh();
+    if (wordsChanged && mounted) setState(() => wordsFuture = sl<WordRainWordsSource>().load());
+    if (!sl.isRegistered<WordRainSync>()) return;
+    final sync = sl<WordRainSync>();
+    await sync.flush();
+    final changed = await sync.syncBests(scoreStore);
+    if (changed && mounted) setState(() {});
+  }
 
   int wordCount(List<WordRainWord> words, WordRainLevel level) =>
       words.where(level.includes).length;
+
+  /// The saved level may have no words left after an admin edit: take the first one that has.
+  void ensurePlayableLevel(List<WordRainWord> words) {
+    if (wordCount(words, level) > 0) return;
+    for (final value in WordRainLevel.values) {
+      if (wordCount(words, value) > 0) {
+        level = value;
+        return;
+      }
+    }
+  }
 
   void selectLevel(WordRainLevel value) {
     setState(() => level = value);
@@ -192,6 +222,7 @@ class WordRainStartPageState extends State<WordRainStartPage> {
                       padding: EdgeInsets.only(top: 160),
                       child: Center(child: CircularProgressIndicator()));
                 }
+                ensurePlayableLevel(words);
                 return content(context, words);
               },
             ),
