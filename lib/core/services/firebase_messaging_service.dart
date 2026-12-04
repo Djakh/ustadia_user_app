@@ -30,6 +30,25 @@ class FirebaseMessagingService {
 
   static Stream<RemoteMessage> get notificationMessages => _messageController.stream;
 
+  /// False when Firebase could not start; the app then runs without push.
+  static bool isInitialized = false;
+
+  /// A notification was opened before the student reached the home screen.
+  static bool _pendingOpen = false;
+
+  /// Routes where opening the notifications page would skip the sign-in check.
+  static const _preHomeRoutes = {
+    splashRoute,
+    onboardingRoute,
+    introSurveyRoute,
+    loginRoute,
+    otpRoute,
+    signUpRoute
+  };
+
+  static Stream<String> get tokenRefreshes =>
+      isInitialized ? FirebaseMessaging.instance.onTokenRefresh : const Stream<String>.empty();
+
   static Future<void> _initLocalNotifications() async {
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
     const iosSettings = DarwinInitializationSettings(
@@ -54,6 +73,7 @@ class FirebaseMessagingService {
 
   static Future<void> initialize() async {
     await Firebase.initializeApp();
+    isInitialized = true;
     await _initLocalNotifications();
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
@@ -75,9 +95,6 @@ class FirebaseMessagingService {
 
     final token = await getToken(apnsToken: apnsToken);
     debugPrint('FCM token: $token');
-    messaging.onTokenRefresh.listen((newToken) {
-      debugPrint('FCM token refreshed: $newToken');
-    });
 
     FirebaseMessaging.onMessage.listen((message) async {
       debugPrint('FCM foreground message: ${message.messageId}');
@@ -111,12 +128,27 @@ class FirebaseMessagingService {
     final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
     if (initialMessage != null) {
       _messageController.add(initialMessage);
-      openNotificationsPage();
+      // Cold start: the splash opens it once the student is signed in.
+      _pendingOpen = true;
     }
   }
 
   static void openNotificationsPage() {
-    Future.microtask(() => appRouter.go(notificationsRoute));
+    Future.microtask(() {
+      final path = appRouter.routerDelegate.currentConfiguration.uri.path;
+      if (path.isEmpty || _preHomeRoutes.contains(path)) {
+        _pendingOpen = true;
+        return;
+      }
+      appRouter.go(notificationsRoute);
+    });
+  }
+
+  /// Returns true once if a notification is waiting to be opened.
+  static bool takePendingOpen() {
+    final pending = _pendingOpen;
+    _pendingOpen = false;
+    return pending;
   }
 
   static Future<String?> getToken({String? apnsToken}) async {

@@ -280,13 +280,11 @@ class LoginPageState extends State<LoginPage> {
     if (!shouldRemember) return;
     final lastPhone = authLocalDataSource.getLastPhone();
     final lastEmail = authLocalDataSource.getLastEmail();
-    final lastPassword = authLocalDataSource.getLastPassword();
     setState(() {
       rememberMe = true;
       isEmailLogin = false;
       phoneController.text = lastPhone;
       emailController.text = lastEmail;
-      passwordController.text = lastPassword;
     });
   }
 
@@ -299,7 +297,6 @@ class LoginPageState extends State<LoginPage> {
     await authLocalDataSource.setLastLoginMethod(isEmailLogin ? 'email' : 'phone');
     await authLocalDataSource.setLastEmail(isEmailLogin ? emailController.text.trim() : '');
     await authLocalDataSource.setLastPhone(phoneController.text.trim());
-    await authLocalDataSource.setLastPassword(passwordController.text.trim());
   }
 
   /// --- Showed Widgets ---

@@ -16,23 +16,37 @@ class LearnRemoteDataSource {
   Options get freshRequestOptions =>
       CacheOptions(policy: CachePolicy.noCache, store: MemCacheStore()).toOptions();
 
-  Future<List<LearnLessonModel>> fetchLessons({int page = 1, int limit = 10}) async {
-    final response =
-        await dio.get('/students/lessons', queryParameters: {'page': page, 'limit': limit});
-    final data = response.data as Map<String, dynamic>;
-    final items = data['data'] as List<dynamic>? ?? [];
-    final lessons = items.whereType<Map<String, dynamic>>().map(LearnLessonModel.fromJson).toList()
+  /// Lessons and units are shown as one complete, ordered list, so every page
+  /// is read; [maxPages] only guards against a backend that never stops.
+  static const int pageLimit = 50;
+  static const int maxPages = 20;
+
+  Future<List<Map<String, dynamic>>> fetchAllPages(String path,
+      {Map<String, dynamic> query = const {}, int limit = pageLimit}) async {
+    final items = <Map<String, dynamic>>[];
+    for (var page = 1; page <= maxPages; page++) {
+      final response =
+          await dio.get(path, queryParameters: {...query, 'page': page, 'limit': limit});
+      final data = response.data as Map<String, dynamic>;
+      final pageItems =
+          (data['data'] as List<dynamic>? ?? []).whereType<Map<String, dynamic>>().toList();
+      items.addAll(pageItems);
+      if (pageItems.isEmpty || !PaginationMeta.fromJson(data).hasNext) break;
+    }
+    return items;
+  }
+
+  Future<List<LearnLessonModel>> fetchLessons({int limit = pageLimit}) async {
+    final items = await fetchAllPages('/students/lessons', limit: limit);
+    final lessons = items.map(LearnLessonModel.fromJson).toList()
       ..sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
     return lessons;
   }
 
-  Future<List<LearnUnitModel>> fetchUnits(
-      {required String lessonId, int page = 1, int limit = 10}) async {
-    final response = await dio.get('/students/units',
-        queryParameters: {'lessonId': lessonId, 'page': page, 'limit': limit});
-    final data = response.data as Map<String, dynamic>;
-    final items = data['data'] as List<dynamic>? ?? [];
-    final units = items.whereType<Map<String, dynamic>>().map(LearnUnitModel.fromJson).toList()
+  Future<List<LearnUnitModel>> fetchUnits({required String lessonId, int limit = pageLimit}) async {
+    final items =
+        await fetchAllPages('/students/units', query: {'lessonId': lessonId}, limit: limit);
+    final units = items.map(LearnUnitModel.fromJson).toList()
       ..sort((a, b) => a.unitNumber.compareTo(b.unitNumber));
     return units;
   }

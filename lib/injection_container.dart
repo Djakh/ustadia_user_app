@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ustadia_user_app/core/services/device_token_sync.dart';
+import 'package:ustadia_user_app/core/services/firebase_messaging_service.dart';
 import 'package:ustadia_user_app/core/services/session_logout_service.dart';
 import 'package:ustadia_user_app/core/services/subscription_expired_handler.dart';
 import 'package:ustadia_user_app/core/compliance/social_feature_settings_service.dart';
@@ -114,6 +116,14 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<LeaderboardRemoteDataSource>(
       () => LeaderboardRemoteDataSource(dio: sl<AuthRemoteDataSource>().dio));
   sl.registerLazySingleton<UserBloc>(() => UserBloc(userRemoteDataSource: sl()));
+  sl.registerLazySingleton<DeviceTokenSync>(() => DeviceTokenSync(
+      currentToken: FirebaseMessagingService.getToken,
+      tokenRefreshes: FirebaseMessagingService.tokenRefreshes,
+      deviceType: FirebaseMessagingService.deviceType,
+      isSignedIn: () => sl<AuthLocalDataSource>().hasAccessToken(),
+      register: (token, deviceType) =>
+          sl<UserRemoteDataSource>().registerDevice(token: token, deviceType: deviceType))
+    ..start());
   sl.registerFactory(() => LeaderboardBloc(leaderboardRemoteDataSource: sl(), userBloc: sl()));
   sl.registerLazySingleton<UploadRemoteDataSource>(
       () => UploadRemoteDataSource(dio: sl<AuthRemoteDataSource>().dio));

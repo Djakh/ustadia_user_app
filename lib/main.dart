@@ -9,7 +9,12 @@ import 'package:ustadia_user_app/injection_container.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
-  await FirebaseMessagingService.initialize();
+  try {
+    await FirebaseMessagingService.initialize();
+  } catch (error) {
+    // Push is optional: the app must still start without Firebase.
+    debugPrint('Firebase messaging failed to start: $error');
+  }
   Hardware.instance.setAutomaticConfigurationEnabled(enable: false);
   await initDependencies();
   runApp(EasyLocalization(

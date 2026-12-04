@@ -16,8 +16,7 @@ class LearnLessonsBloc extends Bloc<LearnLessonsEvent, LearnLessonsState> {
       LearnLessonsRequested event, Emitter<LearnLessonsState> emit) async {
     emit(state.copyWith(status: Status.loading));
     try {
-      final lessons =
-          await learnRemoteDataSource.fetchLessons(page: event.page, limit: event.limit);
+      final lessons = await learnRemoteDataSource.fetchLessons(limit: event.limit);
       emit(state.copyWith(status: Status.success, lessons: lessons, errorMessage: null));
     } catch (error) {
       emit(state.copyWith(status: Status.error, errorMessage: DioErrorMessage.fromUnknown(error)));
