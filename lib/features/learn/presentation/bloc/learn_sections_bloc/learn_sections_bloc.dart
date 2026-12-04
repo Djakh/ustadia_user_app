@@ -26,6 +26,8 @@ class LearnSectionsBloc extends Bloc<LearnSectionsEvent, LearnSectionsState> {
     try {
       final result = await learnRemoteDataSource.fetchSections(
           unitId: event.unitId, page: event.page, limit: event.limit);
+      // The bloc is shared: ignore an answer for a unit the student already left.
+      if (state.unitId != event.unitId) return;
       emit(state.copyWith(
           status: Status.success,
           sections: result.items,
@@ -33,17 +35,19 @@ class LearnSectionsBloc extends Bloc<LearnSectionsEvent, LearnSectionsState> {
           errorMessage: null,
           unitId: event.unitId));
     } catch (error) {
+      if (state.unitId != event.unitId) return;
       emit(state.copyWith(status: Status.error, errorMessage: DioErrorMessage.fromUnknown(error)));
     }
   }
 
   Future<void> handleSectionsLoadMoreRequested(
       LearnSectionsLoadMoreRequested event, Emitter<LearnSectionsState> emit) async {
-    if (state.isLoadingMore || !state.pagination.hasNext) return;
+    if (state.isLoadingMore || !state.pagination.hasNext || state.unitId != event.unitId) return;
     emit(state.copyWith(isLoadingMore: true));
     try {
       final result = await learnRemoteDataSource.fetchSections(
           unitId: event.unitId, page: state.pagination.page + 1, limit: state.pagination.limit);
+      if (state.unitId != event.unitId) return;
       final merged = [...state.sections, ...result.items];
       emit(state.copyWith(
           status: Status.success,
@@ -52,6 +56,7 @@ class LearnSectionsBloc extends Bloc<LearnSectionsEvent, LearnSectionsState> {
           isLoadingMore: false,
           errorMessage: null));
     } catch (error) {
+      if (state.unitId != event.unitId) return;
       emit(state.copyWith(isLoadingMore: false, errorMessage: DioErrorMessage.fromUnknown(error)));
     }
   }

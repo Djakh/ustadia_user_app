@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:ustadia_user_app/assets/themes/app_colors.dart';
 import 'package:ustadia_user_app/assets/themes/style.dart';
@@ -16,10 +17,17 @@ class SectionTimerBadge extends StatefulWidget {
   State<SectionTimerBadge> createState() => SectionTimerBadgeState();
 }
 
+/// Counts down to a deadline rather than subtracting a second per tick:
+/// periodic timers do not fire while the app is in the background, so a
+/// tick-based count would show more time than the backend allows.
 class SectionTimerBadgeState extends State<SectionTimerBadge> {
   Timer? timer;
+  DateTime? deadline;
   int? remainingSeconds;
   bool notifiedExpired = false;
+
+  /// [clock] follows fake time in widget tests.
+  DateTime Function() now = clock.now;
 
   @override
   void initState() {
@@ -47,8 +55,9 @@ class SectionTimerBadgeState extends State<SectionTimerBadge> {
     notifiedExpired = false;
     final seconds = widget.timeRemainingSeconds;
     remainingSeconds = seconds;
-    if (remainingSeconds == null) return;
-    if (seconds != null && seconds <= 0) {
+    deadline = seconds == null ? null : now().add(Duration(seconds: seconds));
+    if (seconds == null) return;
+    if (seconds <= 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) => notifyExpired());
       return;
     }
@@ -72,8 +81,11 @@ class SectionTimerBadgeState extends State<SectionTimerBadge> {
 
   void tick() {
     if (!mounted) return;
-    final seconds = remainingSeconds;
-    if (seconds != null && seconds > 0) remainingSeconds = seconds - 1;
+    final end = deadline;
+    if (end != null) {
+      final left = end.difference(now()).inMilliseconds;
+      remainingSeconds = left <= 0 ? 0 : (left / 1000).ceil();
+    }
     if (remainingDuration == Duration.zero && !notifiedExpired) {
       notifyExpired();
       if (!mounted) return;

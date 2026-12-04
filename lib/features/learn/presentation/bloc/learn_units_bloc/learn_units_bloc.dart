@@ -16,11 +16,15 @@ class LearnUnitsBloc extends Bloc<LearnUnitsEvent, LearnUnitsState> {
       LearnUnitsRequested event, Emitter<LearnUnitsState> emit) async {
     emit(state.copyWith(status: Status.loading, lessonId: event.lessonId));
     try {
-      final units = await learnRemoteDataSource.fetchUnits(
-          lessonId: event.lessonId, page: event.page, limit: event.limit);
+      final units =
+          await learnRemoteDataSource.fetchUnits(lessonId: event.lessonId, limit: event.limit);
+      // The bloc is shared: a slow answer for a lesson the student already left
+      // must not replace the units of the lesson now on screen.
+      if (state.lessonId != event.lessonId) return;
       emit(state.copyWith(
           status: Status.success, units: units, errorMessage: null, lessonId: event.lessonId));
     } catch (error) {
+      if (state.lessonId != event.lessonId) return;
       emit(state.copyWith(status: Status.error, errorMessage: DioErrorMessage.fromUnknown(error)));
     }
   }

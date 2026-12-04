@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:ustadia_user_app/assets/themes/style.dart';
 import 'package:ustadia_user_app/core/enums/status.dart';
 import 'package:ustadia_user_app/core/network/dio_error_message.dart';
+import 'package:ustadia_user_app/core/services/device_token_sync.dart';
+import 'package:ustadia_user_app/core/services/firebase_messaging_service.dart';
 import 'package:ustadia_user_app/core/extensions/build_context_extension.dart';
 import 'package:ustadia_user_app/core/widgets/connection/reload_conntection_button.dart';
 import 'package:ustadia_user_app/core/widgets/loading/primary_circular_progress_indicator.dart';
@@ -46,8 +48,11 @@ class _SplashPageState extends State<SplashPage> {
       isCheckingUser = false;
       startupErrorMessage = null;
       final profile = state.profile;
+      // Signed in: make sure this device still receives push notifications.
+      sl<DeviceTokenSync>().sync();
       if (profile != null && profile.introCompleted) {
         goToDashboard();
+        openPendingNotification();
         return;
       }
       goToIntroSurvey();
@@ -75,6 +80,12 @@ class _SplashPageState extends State<SplashPage> {
   void goToIntroSurvey() => context.go(introSurveyRoute);
   void goToPractice() => context.go(practiceRoute);
   void goToDashboard() => context.go(dashboardRoute);
+
+  /// A notification tapped on a cold start opens on top of the home screen.
+  void openPendingNotification() {
+    if (!FirebaseMessagingService.takePendingOpen()) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => appRouter.push(notificationsRoute));
+  }
 
   Future<void> start() async {
     if (isStarting) return;

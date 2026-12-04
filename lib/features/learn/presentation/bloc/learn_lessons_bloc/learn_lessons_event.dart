@@ -1,10 +1,11 @@
+import 'package:ustadia_user_app/features/learn/data/datasources/learn_remote_data_source.dart';
+
 abstract class LearnLessonsEvent {
   const LearnLessonsEvent();
 }
 
 class LearnLessonsRequested extends LearnLessonsEvent {
-  final int page;
   final int limit;
 
-  const LearnLessonsRequested({this.page = 1, this.limit = 10});
+  const LearnLessonsRequested({this.limit = LearnRemoteDataSource.pageLimit});
 }

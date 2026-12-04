@@ -3,7 +3,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AuthLocalDataSource {
   final SharedPreferences prefs;
 
-  AuthLocalDataSource({required this.prefs});
+  AuthLocalDataSource({required this.prefs}) {
+    // Older builds saved the password in plain text for "Remember me".
+    if (prefs.containsKey(legacyPasswordKey)) prefs.remove(legacyPasswordKey);
+  }
 
   static const String accessTokenKey = 'access_token';
   static const String introSeenKey = 'intro_seen';
@@ -11,7 +14,9 @@ class AuthLocalDataSource {
   static const String lastLoginMethodKey = 'last_login_method';
   static const String lastEmailKey = 'last_email';
   static const String lastPhoneKey = 'last_phone';
-  static const String lastPasswordKey = 'last_password';
+
+  /// Only read to delete it: passwords are never stored on the device.
+  static const String legacyPasswordKey = 'last_password';
 
   String getAccessToken() => prefs.getString(accessTokenKey) ?? '';
 
@@ -41,15 +46,11 @@ class AuthLocalDataSource {
 
   Future<void> setLastPhone(String value) => prefs.setString(lastPhoneKey, value);
 
-  String getLastPassword() => prefs.getString(lastPasswordKey) ?? '';
-
-  Future<void> setLastPassword(String value) => prefs.setString(lastPasswordKey, value);
-
   Future<void> clearRememberedCredentials() async {
     await prefs.remove(rememberMeKey);
     await prefs.remove(lastLoginMethodKey);
     await prefs.remove(lastEmailKey);
     await prefs.remove(lastPhoneKey);
-    await prefs.remove(lastPasswordKey);
+    await prefs.remove(legacyPasswordKey);
   }
 }
