@@ -1037,5 +1037,7 @@
   "Keep practicing": "Продолжай тренироваться",
   "points": "очков",
   "Could not load words": "Не удалось загрузить слова",
-  "Play now": "Играть"
+  "Play now": "Играть",
+  "XP will be added when you are online": "XP будет начислен, когда появится интернет",
+  "Daily Word Rain XP limit reached": "Дневной лимит XP в Word Rain исчерпан"
 }
