@@ -1,0 +1,209 @@
+{
+  "data": [
+    {
+      "id": "80099b02-3377-4220-b370-ac5a1193f5c0",
+      "unit_id": "c59b978a-bc81-465c-95b6-dfaf6f4ef9d2",
+      "type": "reading",
+      "title": "Reading Practise",
+      "content": "<p>Reading is one of the most effective ways to improve language skills. People who read regularly often develop a wider vocabulary and better understanding of grammar. Reading also helps learners become familiar with different writing styles and expressions used by native speakers.</p><p>Many experts recommend reading for at least twenty minutes each day. This habit can improve concentration and critical thinking skills. In addition, reading exposes learners to new ideas, cultures, and perspectives that they may not encounter in their daily lives.</p><p>Technology has made reading more accessible than ever before. Today, people can access books, articles, and educational materials from their phones, tablets, or computers. However, despite these advantages, many individuals still struggle to maintain a consistent reading habit.</p><p>One reason is that social media and other forms of digital entertainment compete for people's attention. As a result, many learners spend less time reading than they intend to. Creating a reading schedule and setting realistic goals can help build a sustainable habit.</p><p>Research has shown that individuals who read frequently are more likely to perform well academically and professionally. Reading not only improves language ability but also strengthens memory and analytical thinking. For these reasons, educators continue to encourage students to make reading a regular part of their daily routine.</p>",
+      "audio_file_id": null,
+      "image_id": null,
+      "flashcard_set_id": null,
+      "order_index": 1,
+      "audio_file": null,
+      "image": null,
+      "totalquestions": 7,
+      "answeredquestions": 4,
+      "flashcardstotal": 0,
+      "flashcardsprogress": 0,
+      "iscompleted": false,
+      "islocked": false,
+      "link_positions": []
+    },
+    {
+      "id": "cb968ea8-3f5e-433b-b314-f7afd165eeaa",
+      "unit_id": "c59b978a-bc81-465c-95b6-dfaf6f4ef9d2",
+      "type": "grammar",
+      "title": "Past Perfect",
+      "content": null,
+      "audio_file_id": null,
+      "image_id": null,
+      "flashcard_set_id": null,
+      "order_index": 1,
+      "audio_file": null,
+      "image": null,
+      "totalquestions": 5,
+      "answeredquestions": 1,
+      "flashcardstotal": 0,
+      "flashcardsprogress": 0,
+      "iscompleted": false,
+      "islocked": false,
+      "link_positions": []
+    },
+    {
+      "id": "31be295f-c7fd-44c1-a685-6e8a1bf24d0a",
+      "unit_id": "c59b978a-bc81-465c-95b6-dfaf6f4ef9d2",
+      "type": "vocabulary",
+      "title": "Vocabulary",
+      "content": null,
+      "audio_file_id": null,
+      "image_id": null,
+      "flashcard_set_id": "acf2dd69-6a74-4c87-a847-37ebdb58b6bf",
+      "order_index": 1,
+      "audio_file": null,
+      "image": null,
+      "totalquestions": 0,
+      "answeredquestions": 0,
+      "flashcardstotal": 19,
+      "flashcardsprogress": 0,
+      "iscompleted": false,
+      "islocked": false,
+      "link_positions": []
+    },
+    {
+      "id": "a9f059db-a7b4-4661-b830-bfde9d2b9054",
+      "unit_id": "c59b978a-bc81-465c-95b6-dfaf6f4ef9d2",
+      "type": "listening",
+      "title": "Listening",
+      "content": "<p>Good morning everyone. Today I'd like to tell you about our city library. The library was established in 1998 and has become one of the most popular places for students and local residents.</p><p>The library opens at 8:00 a.m. and closes at 8:00 p.m. from Monday to Friday. On weekends, it opens at 10:00 a.m. and closes at 5:00 p.m.</p><p>There are more than 50,000 books available, including novels, textbooks, magazines, and reference materials. Visitors can borrow up to five books at a time for a period of two weeks.</p><p>The library also offers free internet access and study rooms for students. Every Wednesday evening, a reading club meets to discuss books and share recommendations.</p><p>Last year, more than 10,000 people visited the library. The management plans to expand the children's section and introduce new digital resources in the future.</p>",
+      "audio_file_id": "62cb1a31-a9ef-443e-aac1-0877c1c49fc7",
+      "image_id": null,
+      "flashcard_set_id": null,
+      "order_index": 1,
+      "audio_file": {
+        "id": "62cb1a31-a9ef-443e-aac1-0877c1c49fc7",
+        "url": "/uploads/ab/bc/abbcc5397d2d0dff077e22b1dec0075329a5b80e16e5b8b195b85a4736d99a8d.mp3",
+        "path": "ab/bc/abbcc5397d2d0dff077e22b1dec0075329a5b80e16e5b8b195b85a4736d99a8d.mp3",
+        "filename": "abbcc5397d2d0dff077e22b1dec0075329a5b80e16e5b8b195b85a4736d99a8d.mp3",
+        "mimetype": "application/octet-stream",
+        "created_at": "2026-06-04T22:21:34.743535"
+      },
+      "image": null,
+      "totalquestions": 7,
+      "answeredquestions": 3,
+      "flashcardstotal": 0,
+      "flashcardsprogress": 0,
+      "iscompleted": false,
+      "islocked": false,
+      "link_positions": []
+    },
+    {
+      "id": "ad325c5e-6fbf-4172-b083-d8d2a87a7876",
+      "unit_id": "c59b978a-bc81-465c-95b6-dfaf6f4ef9d2",
+      "type": "speaking",
+      "title": "Practice Speaking",
+      "content": "<p>Speak clearly and answer the questions in complete sentences. Try to provide reasons and examples to support your ideas. Aim to speak for 1–2 minutes for each question.</p>",
+      "audio_file_id": null,
+      "image_id": null,
+      "flashcard_set_id": null,
+      "order_index": 1,
+      "audio_file": null,
+      "image": null,
+      "totalquestions": 5,
+      "answeredquestions": 1,
+      "flashcardstotal": 0,
+      "flashcardsprogress": 0,
+      "iscompleted": false,
+      "islocked": false,
+      "link_positions": []
+    },
+    {
+      "id": "0da676ec-8131-443c-a94d-b88db7f00bd7",
+      "unit_id": "c59b978a-bc81-465c-95b6-dfaf6f4ef9d2",
+      "type": "article",
+      "title": "article",
+      "content": "",
+      "audio_file_id": null,
+      "image_id": "62ccd11e-455b-4e57-b9c0-8405b151c076",
+      "flashcard_set_id": null,
+      "order_index": 3,
+      "audio_file": null,
+      "image": {
+        "id": "62ccd11e-455b-4e57-b9c0-8405b151c076",
+        "url": "/uploads/52/ff/52ffe27b5e8d57cd9457fb5272ca35fe67ac917d8e868229c842d802806243dc.jpg",
+        "path": "52/ff/52ffe27b5e8d57cd9457fb5272ca35fe67ac917d8e868229c842d802806243dc.jpg",
+        "filename": "52ffe27b5e8d57cd9457fb5272ca35fe67ac917d8e868229c842d802806243dc.jpg",
+        "mimetype": "image/jpeg",
+        "created_at": "2026-07-21T11:25:15.963829"
+      },
+      "totalquestions": 1,
+      "answeredquestions": 0,
+      "flashcardstotal": 0,
+      "flashcardsprogress": 0,
+      "iscompleted": false,
+      "islocked": false,
+      "link_positions": [
+        {
+          "id": "af818799-2c03-4424-954b-c7ea6e0e65c0",
+          "x": 13.312682714436775,
+          "y": 22.61718804577145,
+          "width": 71.65515954469117,
+          "height": 8.584242661338774,
+          "link": null,
+          "file_id": "c1f434b6-d294-4092-8efe-992e097e46e9",
+          "file": {
+            "id": "c1f434b6-d294-4092-8efe-992e097e46e9",
+            "filename": "0582abd19e9c1146d7f55c3e70945cba8dcff3c0eb0520ee9bb27bf4c8095413.mp4",
+            "url": "/uploads/05/82/0582abd19e9c1146d7f55c3e70945cba8dcff3c0eb0520ee9bb27bf4c8095413.mp4"
+          }
+        },
+        {
+          "id": "32b90029-7511-4aef-909d-1a2d6d2c3dfa",
+          "x": 14.329541626719871,
+          "y": 50.945900064993644,
+          "width": 72.56860052341098,
+          "height": 14.999369464626959,
+          "link": "https://www.youtube.com/watch?v=I6RfOY_7leA",
+          "file_id": null,
+          "file": null
+        },
+        {
+          "id": "41778810-3bd6-4aa3-b409-f366cad4204f",
+          "x": 13.533542352240044,
+          "y": 78.16329896107172,
+          "width": 67.79260487653201,
+          "height": 7.1520172281665,
+          "link": "https://www.youtube.com/watch?v=I6RfOY_7leA",
+          "file_id": null,
+          "file": null
+        },
+        {
+          "id": "bd15cde8-96e1-49e4-9d35-486af3782eff",
+          "x": 13.75853704049263,
+          "y": 67.23736604585528,
+          "width": 19.490203396155994,
+          "height": 10.253400956599094,
+          "link": null,
+          "file_id": "d9c5e0cb-6def-4e8e-9edc-24230d1de135",
+          "file": {
+            "id": "d9c5e0cb-6def-4e8e-9edc-24230d1de135",
+            "filename": "80ac0417eba537571798d27363f85844bfc094d96b782148aee5880918e464a0.mp4",
+            "url": "/uploads/80/ac/80ac0417eba537571798d27363f85844bfc094d96b782148aee5880918e464a0.mp4"
+          }
+        },
+        {
+          "id": "1cba3b8f-9bc5-4fe6-8467-de87c5cc8ed7",
+          "x": 38.98115320022392,
+          "y": 67.80964888994453,
+          "width": 15.222740561049946,
+          "height": 6.00896986293715,
+          "link": null,
+          "file_id": "d9c5e0cb-6def-4e8e-9edc-24230d1de135",
+          "file": {
+            "id": "d9c5e0cb-6def-4e8e-9edc-24230d1de135",
+            "filename": "80ac0417eba537571798d27363f85844bfc094d96b782148aee5880918e464a0.mp4",
+            "url": "/uploads/80/ac/80ac0417eba537571798d27363f85844bfc094d96b782148aee5880918e464a0.mp4"
+          }
+        }
+      ]
+    }
+  ],
+  "total": 6,
+  "page": 1,
+  "limit": 10,
+  "totalPages": 1,
+  "unit": {
+    "id": "c59b978a-bc81-465c-95b6-dfaf6f4ef9d2",
+    "title": "Introduction for Reading Practices"
+  }
+}

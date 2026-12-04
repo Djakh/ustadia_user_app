@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+export 'package:easy_localization/easy_localization.dart';
 
-enum TextColorRole { onSurface, whiteColor, greyColor }
+enum TextColorRole { onSurface, whiteColor, primaryColor, greyColor }
 
 class Style {
   Style._();
@@ -87,7 +88,7 @@ class Style {
   static const EdgeInsets paddingV16 = EdgeInsets.symmetric(vertical: 16);
   static const EdgeInsets paddingV20 = EdgeInsets.symmetric(vertical: 20);
   static const EdgeInsets paddingV24 = EdgeInsets.symmetric(vertical: 24);
-
+  static const EdgeInsets paddingPrimary = EdgeInsets.fromLTRB(0, 24, 0, 80);
   static const EdgeInsets paddingZero = EdgeInsets.zero;
 
   // =============================================================
@@ -104,6 +105,8 @@ class Style {
         return cs.onSurface;
       case TextColorRole.whiteColor:
         return cs.onPrimary;
+      case TextColorRole.primaryColor:
+        return cs.primary;
       case TextColorRole.greyColor:
         return cs.onTertiary;
       case null:
@@ -129,16 +132,19 @@ class Style {
   }
 
   // ---------- Headline (24) ----------
-  
+
   static TextStyle headline9w7(BuildContext context, {TextColorRole? color}) =>
       _text(context, size: 40, weight: FontWeight.w700, color: color);
 
-  
-  
   static TextStyle headline7w7(BuildContext context, {TextColorRole? color}) =>
       _text(context, size: 36, weight: FontWeight.w700, color: color);
 
-  
+  static TextStyle headline5w7(BuildContext context, {TextColorRole? color}) =>
+      _text(context, size: 32, weight: FontWeight.w700, color: color);
+
+  static TextStyle headline3w7(BuildContext context, {TextColorRole? color}) =>
+      _text(context, size: 28, weight: FontWeight.w700, color: color);
+
   static TextStyle headline2w7(BuildContext context, {TextColorRole? color}) =>
       _text(context, size: 26, weight: FontWeight.w700, color: color);
 
@@ -148,9 +154,17 @@ class Style {
   static TextStyle headlinew6(BuildContext context, {TextColorRole? color}) =>
       _text(context, size: 24, weight: FontWeight.w600, color: color);
 
+  // ---------- Body (20) ----------
+
+  static TextStyle body3w7(BuildContext context, {TextColorRole? color}) =>
+      _text(context, size: 20, weight: FontWeight.w700, color: color);
+
+  static TextStyle body3w4(BuildContext context, {TextColorRole? color}) =>
+      _text(context, size: 20, weight: FontWeight.w400, color: color);
+
   // ---------- Body (18) ----------
-  static TextStyle body3w5(BuildContext context, {TextColorRole? color}) =>
-      _text(context, size: 18, weight: FontWeight.w500, color: color);
+  static TextStyle body2w7(BuildContext context, {TextColorRole? color}) =>
+      _text(context, size: 18, weight: FontWeight.w700, color: color);
 
   static TextStyle body2w6(BuildContext context, {TextColorRole? color}) =>
       _text(context, size: 18, weight: FontWeight.w600, color: color);
@@ -181,6 +195,9 @@ class Style {
       _text(context, size: 16, weight: FontWeight.w300, color: color);
 
   // ---------- Small ----------
+  static TextStyle small3w7(BuildContext context, {TextColorRole? color}) =>
+      _text(context, size: 14, weight: FontWeight.w700, color: color ?? TextColorRole.onSurface);
+
   static TextStyle small3w5(BuildContext context, {TextColorRole? color}) =>
       _text(context, size: 14, weight: FontWeight.w500, color: color ?? TextColorRole.onSurface);
 
@@ -190,9 +207,16 @@ class Style {
   static TextStyle small3w3(BuildContext context, {TextColorRole? color}) =>
       _text(context, size: 14, weight: FontWeight.w300, color: color ?? TextColorRole.onSurface);
 
+  static TextStyle small2w5(BuildContext context, {TextColorRole? color}) =>
+      _text(context, size: 12, weight: FontWeight.w500, color: color ?? TextColorRole.onSurface);
+
   static TextStyle small2w4(BuildContext context, {TextColorRole? color}) =>
       _text(context, size: 12, weight: FontWeight.w400, color: color ?? TextColorRole.onSurface);
 
   static TextStyle small2w3(BuildContext context, {TextColorRole? color}) =>
       _text(context, size: 12, weight: FontWeight.w300, color: color ?? TextColorRole.onSurface);
+  static TextStyle smallw7(BuildContext context, {TextColorRole? color}) =>
+      _text(context, size: 10, weight: FontWeight.w700, color: color ?? TextColorRole.onSurface);
+  static TextStyle smallw6(BuildContext context, {TextColorRole? color}) =>
+      _text(context, size: 10, weight: FontWeight.w600, color: color ?? TextColorRole.onSurface);
 }
