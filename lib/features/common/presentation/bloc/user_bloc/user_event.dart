@@ -16,6 +16,12 @@ class UserProfileRequested extends UserEvent {
   List<Object?> get props => [preferredLanguage];
 }
 
+/// Reloads the signed-in profile in the background (e.g. XP earned since it
+/// was loaded). Shows no loading state and keeps the old profile on failure.
+class UserProfileRefreshed extends UserEvent {
+  const UserProfileRefreshed();
+}
+
 class UserProfileReset extends UserEvent {
   const UserProfileReset();
 }
