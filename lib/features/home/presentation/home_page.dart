@@ -7,6 +7,8 @@ import 'package:ustadia_user_app/assets/themes/style.dart';
 import 'package:ustadia_user_app/core/extensions/build_context_extension.dart';
 import 'package:ustadia_user_app/core/inherited_widgets/navigation_shell_scope.dart';
 import 'package:ustadia_user_app/features/billing/data/services/subscription_store.dart';
+import 'package:ustadia_user_app/features/common/presentation/bloc/user_bloc/user_bloc.dart';
+import 'package:ustadia_user_app/features/common/presentation/bloc/user_bloc/user_event.dart';
 import 'package:ustadia_user_app/features/dashboard/data/services/current_unit_store.dart';
 import 'package:ustadia_user_app/features/profile/data/services/profile_statistics_store.dart';
 import 'package:ustadia_user_app/injection_container.dart';
@@ -43,9 +45,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     sl<SubscriptionStore>().markStale();
     sl<ProfileStatisticsStore>().refreshIfNeeded();
     sl<CurrentUnitStore>().refreshIfNeeded();
+    // Only when the profile tab itself is on screen: a page above it (edit
+    // account) would take the reloaded profile over what is being typed.
+    if (navigationIndex == profileTab && (ModalRoute.of(context)?.isCurrent ?? true)) {
+      refreshProfile();
+    }
   }
 
   /// --- Methods ---
+
+  static const profileTab = 4;
+
+  /// XP and level change as the user plays; the profile was loaded at start.
+  void refreshProfile() => sl<UserBloc>().add(const UserProfileRefreshed());
 
   void onSelectBottomNavigation(int i) {
     final current = navigationIndex;
@@ -53,9 +65,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       sl<ProfileStatisticsStore>().refreshIfNeeded();
       sl<CurrentUnitStore>().refreshIfNeeded();
     }
-    if (i == 4) {
+    if (i == profileTab) {
       sl<ProfileStatisticsStore>().refreshIfNeeded();
       sl<SubscriptionStore>().refreshIfNeeded();
+      refreshProfile();
     }
     widget.navigationShell.goBranch(i, initialLocation: i == current);
     setState(() {});

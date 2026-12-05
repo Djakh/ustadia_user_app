@@ -11,6 +11,7 @@ class UserBloc extends Bloc<UserEvent, UserState> {
 
   UserBloc({required this.userRemoteDataSource}) : super(const UserState()) {
     on<UserProfileRequested>(handleProfileRequested);
+    on<UserProfileRefreshed>(handleProfileRefreshed);
     on<UserProfileReset>(handleProfileReset);
     on<UserProfileUpdated>(handleProfileUpdated);
     on<UserProfileDelete>(handleProfileDelete);
@@ -37,6 +38,18 @@ class UserBloc extends Bloc<UserEvent, UserState> {
       emit(state.copyWith(status: Status.error, errorMessage: DioErrorMessage.from(error)));
     } catch (error) {
       emit(state.copyWith(status: Status.error, errorMessage: 'Request failed.'));
+    }
+  }
+
+  Future<void> handleProfileRefreshed(UserProfileRefreshed event, Emitter<UserState> emit) async {
+    if (state.profile == null || state.status == Status.loading) return;
+    try {
+      final profile = await userRemoteDataSource.fetchProfile();
+      // Signed out, or a save or load started meanwhile: that one wins.
+      if (state.profile == null || state.status == Status.loading) return;
+      emit(state.copyWith(status: Status.success, profile: profile, errorMessage: null));
+    } catch (_) {
+      // Keep showing the profile already loaded.
     }
   }
 
