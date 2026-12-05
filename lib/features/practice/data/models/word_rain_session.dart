@@ -74,6 +74,30 @@ class WordRainSessionUpload {
   }
 }
 
+/// Where a reported game stands right after the game.
+enum WordRainReportStatus {
+  /// The backend took it: [WordRainReport.submission] has the XP.
+  sent,
+
+  /// No connection: it waits on the device for the next upload.
+  offline,
+
+  /// The backend did not answer properly (not deployed yet, server error,
+  /// signed out): it waits on the device and is sent later.
+  later,
+
+  /// The backend refused this game; it earns no XP.
+  notCounted,
+}
+
+/// The outcome of reporting one game.
+class WordRainReport {
+  final WordRainReportStatus status;
+  final WordRainSubmission? submission;
+
+  const WordRainReport(this.status, [this.submission]);
+}
+
 /// What the backend gave for a reported game.
 class WordRainSubmission {
   final int xpAwarded;

@@ -21,7 +21,7 @@ class WordRainResultParams {
 
   /// The backend's answer for this game (XP, best across devices); null
   /// when it is not reported, completes with null while offline.
-  final Future<WordRainSubmission?>? submission;
+  final Future<WordRainReport>? submission;
 
   const WordRainResultParams(
       {required this.result, required this.bestScore, required this.isNewBest, this.submission});
@@ -85,13 +85,23 @@ class WordRainResultPage extends StatelessWidget {
       );
 
   /// XP from the backend, or why there is none.
-  Widget? xpNote(BuildContext context, AsyncSnapshot<WordRainSubmission?> snapshot) {
-    if (params.submission == null || snapshot.connectionState != ConnectionState.done) return null;
-    final submission = snapshot.data;
+  Widget? xpNote(BuildContext context, AsyncSnapshot<WordRainReport> snapshot) {
+    final report = snapshot.data;
+    if (params.submission == null || report == null) return null;
+    final submission = report.submission;
     if (submission == null) {
       if (result.correct == 0) return null;
-      return pill(context, Icons.cloud_off_rounded, 'XP will be added when you are online'.tr(),
-          AppColors.gray500, AppColors.gray200);
+      switch (report.status) {
+        case WordRainReportStatus.offline:
+          return pill(context, Icons.cloud_off_rounded, 'XP will be added when you are online'.tr(),
+              AppColors.gray500, AppColors.gray200);
+        case WordRainReportStatus.later:
+          return pill(context, Icons.schedule_rounded, 'XP will be added later'.tr(),
+              AppColors.gray500, AppColors.gray200);
+        case WordRainReportStatus.sent:
+        case WordRainReportStatus.notCounted:
+          return null;
+      }
     }
     if (submission.xpAwarded > 0) {
       return pill(context, Icons.bolt_rounded,
@@ -105,10 +115,10 @@ class WordRainResultPage extends StatelessWidget {
     return null;
   }
 
-  Widget scoreBlock(BuildContext context, AsyncSnapshot<WordRainSubmission?> snapshot) {
+  Widget scoreBlock(BuildContext context, AsyncSnapshot<WordRainReport> snapshot) {
     final note = xpNote(context, snapshot);
     // A best from another device beats this game: no badge then.
-    final isNewBest = params.isNewBest && (snapshot.data?.isNewBest ?? true);
+    final isNewBest = params.isNewBest && (snapshot.data?.submission?.isNewBest ?? true);
     return Column(
         children: [
           const WordRainEmblem(size: 88),
@@ -227,14 +237,14 @@ class WordRainResultPage extends StatelessWidget {
           onBack: () => done(context),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-            child: FutureBuilder<WordRainSubmission?>(
+            child: FutureBuilder<WordRainReport>(
               future: params.submission,
               builder: (context, snapshot) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 scoreBlock(context, snapshot),
                 const SizedBox(height: 20),
-                stats(context, math.max(params.bestScore, snapshot.data?.bestScore ?? 0)),
+                stats(context, math.max(params.bestScore, snapshot.data?.submission?.bestScore ?? 0)),
                 const SizedBox(height: 20),
                 if (result.reviewWords.isNotEmpty) ...[review(context), const SizedBox(height: 12)],
                 Button.primary(onTap: () => playAgain(context), text: 'Play again'.tr()),
