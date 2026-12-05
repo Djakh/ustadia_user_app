@@ -18,14 +18,15 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 class MainActivity : FlutterFragmentActivity() {
-  lateinit var voiceAgentAudioRouteController: VoiceAgentAudioRouteController
+  // Lazy, not set in onCreate: when Android restores the activity, super.onCreate
+  // re-attaches the Flutter fragment and calls configureFlutterEngine first.
+  val voiceAgentAudioRouteController by lazy { VoiceAgentAudioRouteController(this) }
   val audioRouteExecutor: ExecutorService = Executors.newSingleThreadExecutor()
   val mainHandler = Handler(Looper.getMainLooper())
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
-    voiceAgentAudioRouteController = VoiceAgentAudioRouteController(this)
   }
 
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

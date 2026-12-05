@@ -82,10 +82,11 @@ void main() {
   test('a finished game is sent with a session id and its review words', () async {
     backend.respond = (options) => accepted(options.data as Map<String, dynamic>);
 
-    final submission = await sync.report(result());
+    final report = await sync.report(result());
 
-    expect(submission!.xpAwarded, 16);
-    expect(submission.isNewBest, isTrue);
+    expect(report.status, WordRainReportStatus.sent);
+    expect(report.submission!.xpAwarded, 16);
+    expect(report.submission!.isNewBest, isTrue);
     expect(sync.pending(), isEmpty);
     final body = backend.posted.single;
     expect(body['clientSessionId'], matches(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')));
@@ -95,8 +96,8 @@ void main() {
 
   test('games played offline wait and are sent oldest first, each once', () async {
     backend.respond = (options) => throw offline(options);
-    expect(await sync.report(result(score: 100, correct: 6)), isNull);
-    expect(await sync.report(result(score: 120, correct: 7)), isNull);
+    expect((await sync.report(result(score: 100, correct: 6))).status, WordRainReportStatus.offline);
+    expect((await sync.report(result(score: 120, correct: 7))).status, WordRainReportStatus.offline);
     expect(sync.pending().map((upload) => upload.score), [100, 120]);
     final ids = sync.pending().map((upload) => upload.clientSessionId).toList();
 
@@ -111,18 +112,37 @@ void main() {
 
   test('a game the backend refuses is dropped; a server error keeps it', () async {
     backend.respond = (options) => throw httpError(options, 400);
-    await sync.report(result());
+    expect((await sync.report(result())).status, WordRainReportStatus.notCounted);
     expect(sync.pending(), isEmpty);
 
     backend.respond = (options) => throw httpError(options, 500);
-    await sync.report(result());
+    expect((await sync.report(result())).status, WordRainReportStatus.later);
     expect(sync.pending(), hasLength(1));
+  });
+
+  test('online but the backend has no Word Rain yet: the game waits, not "offline"', () async {
+    backend.respond = (options) => throw httpError(options, 404);
+    expect((await sync.report(result())).status, WordRainReportStatus.later);
+    expect(sync.pending(), hasLength(1));
+
+    // Once the backend has it, the waiting game goes up and earns its XP.
+    backend.respond = (options) => accepted(options.data as Map<String, dynamic>);
+    final report = await sync.report(result(score: 160, correct: 9));
+    expect(report.status, WordRainReportStatus.sent);
+    expect(backend.posted.map((body) => body['score']), [145, 145, 160]);
+    expect(sync.pending(), isEmpty);
+  });
+
+  test('a timeout without an answer counts as offline', () async {
+    backend.respond = (options) =>
+        throw DioException(requestOptions: options, type: DioExceptionType.receiveTimeout);
+    expect((await sync.report(result())).status, WordRainReportStatus.offline);
   });
 
   test('nothing is sent while signed out', () async {
     signedIn = false;
     backend.respond = (options) => accepted(options.data as Map<String, dynamic>);
-    expect(await sync.report(result()), isNull);
+    expect((await sync.report(result())).status, WordRainReportStatus.later);
     expect(backend.posted, isEmpty);
     expect(sync.pending(), hasLength(1));
   });
@@ -153,7 +173,7 @@ void main() {
   });
 
   group('result page', () {
-    Future<void> pumpResult(WidgetTester tester, Future<WordRainSubmission?>? submission,
+    Future<void> pumpResult(WidgetTester tester, Future<WordRainReport>? submission,
         {bool isNewBest = true}) async {
       tester.view.physicalSize = const Size(1080, 2340);
       tester.view.devicePixelRatio = 3;
@@ -167,14 +187,16 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
 
-    WordRainSubmission submission(
+    WordRainReport submission(
             {int xp = 16, int best = 145, bool isNewBest = true, int earned = 16}) =>
-        WordRainSubmission(
-            xpAwarded: xp,
-            bestScore: best,
-            isNewBest: isNewBest,
-            dailyXpEarned: earned,
-            dailyXpCap: 100);
+        WordRainReport(
+            WordRainReportStatus.sent,
+            WordRainSubmission(
+                xpAwarded: xp,
+                bestScore: best,
+                isNewBest: isNewBest,
+                dailyXpEarned: earned,
+                dailyXpCap: 100));
 
     testWidgets('shows the XP earned', (tester) async {
       await pumpResult(tester, Future.value(submission()));
@@ -186,9 +208,20 @@ void main() {
       expect(find.text('Daily Word Rain XP limit reached'), findsOneWidget);
     });
 
-    testWidgets('says XP comes later when offline', (tester) async {
-      await pumpResult(tester, Future.value(null));
+    testWidgets('says XP comes when online only when there is no connection', (tester) async {
+      await pumpResult(tester, Future.value(const WordRainReport(WordRainReportStatus.offline)));
       expect(find.text('XP will be added when you are online'), findsOneWidget);
+    });
+
+    testWidgets('online but the backend could not take it: XP comes later', (tester) async {
+      await pumpResult(tester, Future.value(const WordRainReport(WordRainReportStatus.later)));
+      expect(find.text('XP will be added later'), findsOneWidget);
+      expect(find.text('XP will be added when you are online'), findsNothing);
+    });
+
+    testWidgets('a refused game shows no XP note', (tester) async {
+      await pumpResult(tester, Future.value(const WordRainReport(WordRainReportStatus.notCounted)));
+      expect(find.textContaining('XP will be added'), findsNothing);
     });
 
     testWidgets('a better best from another device replaces the badge and the best score',
