@@ -166,7 +166,7 @@ void main() {
 
     test('a response without a usable checkout url is a failure', () async {
       await load();
-      api.on(purchaseRoute, FakeResponse({...purchaseJson(), 'checkout_url': ''}));
+      api.on(purchaseRoute, FakeResponse({...purchaseJson(), 'checkoutUrl': ''}));
 
       bloc.add(const SubscriptionPurchaseRequested());
       final state = await settle((s) => s.purchaseStatus == PurchaseStatus.failure);

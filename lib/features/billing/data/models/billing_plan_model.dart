@@ -35,15 +35,15 @@ class BillingPlanModel extends Equatable {
         description: description == null || description.isEmpty ? null : description,
         price: json['price']?.toString() ?? '0',
         currency: json['currency']?.toString() ?? 'UZS',
-        durationDays: _parseInt(json['duration_days']),
-        isLifetime: json['is_lifetime'] == true,
+        durationDays: _parseInt(json['durationDays']),
+        isLifetime: json['isLifetime'] == true,
         features: features is List
             ? features
                 .map((feature) => feature?.toString().trim() ?? '')
                 .where((feature) => feature.isNotEmpty)
                 .toList()
             : const [],
-        sortOrder: _parseInt(json['sort_order']) ?? 0);
+        sortOrder: _parseInt(json['sortOrder']) ?? 0);
   }
 
   /// The backend marks lifetime plans both ways; trust either signal.

@@ -33,7 +33,7 @@ class SectionLinkPositionModel {
       width: _doubleOrNull(json['width']),
       height: _doubleOrNull(json['height']),
       link: json['link']?.toString(),
-      fileId: json['file_id']?.toString() ?? json['fileId']?.toString(),
+      fileId: json['fileId']?.toString(),
       file: fileValue is Map
           ? UploadedFileModel.fromJson(Map<String, dynamic>.from(fileValue))
           : null,

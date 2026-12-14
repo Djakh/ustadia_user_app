@@ -10,8 +10,8 @@ class SwapTeacherResponse {
   });
 
   factory SwapTeacherResponse.fromJson(Map<String, dynamic> json) => SwapTeacherResponse(
-        accessToken: json['access_token']?.toString() ?? '',
-        teacherId: json['teacher_id']?.toString() ?? '',
+        accessToken: json['accessToken']?.toString() ?? '',
+        teacherId: json['teacherId']?.toString() ?? '',
         message: json['message']?.toString() ?? '',
       );
 }

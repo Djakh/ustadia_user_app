@@ -4,11 +4,11 @@ import 'package:ustadia_user_app/features/meets/presentation/bloc/student_meets_
 
 StudentMeetModel meet(String id, String scheduledAt) => StudentMeetModel.fromJson({
       'id': id,
-      'teacher_id': 'teacher-1',
+      'teacherId': 'teacher-1',
       'title': 'Meeting $id',
       'description': 'meeting',
       'link': 'https://meet.google.com/abc-defg-hij',
-      'scheduled_at': scheduledAt,
+      'scheduledAt': scheduledAt,
       'type': 'class',
       'teacher': {'id': 'teacher-1', 'firstName': 'Ali', 'lastName': 'Karimov'},
       'class': {'id': 'class-1', 'name': 'A1'}

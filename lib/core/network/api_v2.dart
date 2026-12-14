@@ -2,23 +2,18 @@ import 'package:dio/dio.dart';
 
 /// Backend API v2 (`/v2/...`, see ustadia_backend `docs/api-v2.md`).
 ///
-/// Stage 1 of the move to v2: every request goes to `/v2`, and the v2 answer
-/// is turned back into the shape the v1 models read, so no model has to change
-/// yet:
+/// Every request goes to `/v2`. Keys are camelCase on both sides, and the
+/// models read them as they come. The v2 envelope is opened here, in one place,
+/// so each data source reads the payload itself:
 ///
-/// - `{ data, meta, message }` is unwrapped: an object's fields come back to the
-///   top level (also kept under `data`), a list stays a list, a paginated list
-///   becomes `{ items, data, page, limit, total, totalPages }`, an empty answer
+/// - `{ data, meta, message }`: an object's fields come to the top level (also
+///   kept under `data`), a list stays a list, a paginated list becomes
+///   `{ items, data, page, limit, total, totalPages }`, an empty answer
 ///   (`204`, `data: null`) becomes `{ success: true, message? }`.
-/// - v2 keys are camelCase; each key also gets its snake_case twin
-///   (`createdAt` → `created_at`) so `json['created_at']` keeps working.
-/// - v2 errors `{ statusCode, code, message, details }`: an object in `details`
-///   comes back to the top level (e.g. `isDeleted`).
+/// - errors `{ statusCode, code, message, details }`: an object in `details`
+///   comes to the top level (e.g. `isDeleted`).
 ///
-/// Stage 2 moves each model to the camelCase v2 fields; when nothing reads the
-/// snake_case twins any more, [apiV2Compat] goes away.
-///
-/// Runs before the cache interceptor, so cached answers are already converted.
+/// Runs before the cache interceptor, so cached answers are already opened.
 class ApiV2Interceptor extends Interceptor {
   static const prefix = '/v2';
 
@@ -31,7 +26,7 @@ class ApiV2Interceptor extends Interceptor {
   @override
   void onResponse(Response<dynamic> response, ResponseInterceptorHandler handler) {
     if (isApiV2Path(response.requestOptions.path)) {
-      response.data = apiV2Compat(response.data);
+      response.data = unwrapApiV2Body(response.data);
     }
     handler.next(response);
   }
@@ -40,7 +35,7 @@ class ApiV2Interceptor extends Interceptor {
   void onError(DioException err, ErrorInterceptorHandler handler) {
     final response = err.response;
     if (response != null && isApiV2Path(err.requestOptions.path)) {
-      response.data = apiV2ErrorCompat(response.data);
+      response.data = unwrapApiV2Error(response.data);
     }
     handler.next(err);
   }
@@ -55,10 +50,10 @@ String apiV2Path(String path) {
 bool isApiV2Path(String path) =>
     path == ApiV2Interceptor.prefix || path.startsWith('${ApiV2Interceptor.prefix}/');
 
-/// Turns a v2 success body into the v1 shape (see [ApiV2Interceptor]).
-dynamic apiV2Compat(dynamic body) {
+/// Opens a v2 success body (see [ApiV2Interceptor]).
+dynamic unwrapApiV2Body(dynamic body) {
   if (body == null || (body is String && body.isEmpty)) return <String, dynamic>{'success': true};
-  if (body is! Map || !body.containsKey('data')) return withSnakeCaseKeys(body);
+  if (body is! Map || !body.containsKey('data')) return body;
 
   final data = body['data'];
   final meta = body['meta'];
@@ -67,49 +62,70 @@ dynamic apiV2Compat(dynamic body) {
 
   if (meta is Map) {
     return <String, dynamic>{
-      ...withSnakeCaseKeys(meta) as Map<String, dynamic>,
-      'items': withSnakeCaseKeys(data),
-      'data': withSnakeCaseKeys(data),
+      ...Map<String, dynamic>.from(meta),
+      'items': data,
+      'data': data,
       ...extra,
     };
   }
-  if (data is List) return withSnakeCaseKeys(data);
+  if (data is List) return data;
   if (data is Map) {
-    final result = withSnakeCaseKeys(data) as Map<String, dynamic>;
-    // v1 answered either `{ ...fields }` or `{ data: {...fields} }`.
-    if (!result.containsKey('data')) result['data'] = withSnakeCaseKeys(data);
+    final result = Map<String, dynamic>.from(data);
+    // Data sources read either `{ ...fields }` or `{ data: {...fields} }`.
+    if (!result.containsKey('data')) result['data'] = Map<String, dynamic>.from(data);
     return <String, dynamic>{...result, ...extra};
   }
   if (data == null) return <String, dynamic>{'success': true, ...extra};
   return data;
 }
 
-/// Turns a v2 error body into the v1 shape (see [ApiV2Interceptor]).
-dynamic apiV2ErrorCompat(dynamic body) {
+/// Opens a v2 error body (see [ApiV2Interceptor]).
+dynamic unwrapApiV2Error(dynamic body) {
   if (body is! Map) return body;
   final details = body['details'];
   return <String, dynamic>{
-    if (details is Map) ...withSnakeCaseKeys(details) as Map<String, dynamic>,
-    ...withSnakeCaseKeys(body) as Map<String, dynamic>,
+    if (details is Map) ...Map<String, dynamic>.from(details),
+    ...Map<String, dynamic>.from(body),
   };
 }
 
-final _camelBoundary = RegExp(r'([a-z0-9])([A-Z])');
+final _snakeKey = RegExp(r'^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$');
+final _snakeBoundary = RegExp(r'_([a-z0-9])');
 
-/// `totalPages` → `total_pages`.
-String toSnakeCase(String key) =>
-    key.replaceAllMapped(_camelBoundary, (m) => '${m[1]}_${m[2]}').toLowerCase();
+/// Snake_case enum values that are object keys (e.g. a stats map keyed by XP
+/// source). They are data, so they stay as they are, like in the backend's
+/// `SNAKE_ENUM_VALUE_KEYS`.
+const _snakeEnumValueKeys = {
+  'analyze_student_work', 'assignment_answer_correct', 'assignment_completion',
+  'bonus_achievement', 'clear_history', 'create_assessment', 'edtech_news_innovations',
+  'flashcard_completion', 'generate_content', 'get_history', 'history_cleared',
+  'ielts_practice', 'in_progress', 'join_teacher_room', 'leave_teacher_room',
+  'lesson_completion', 'manual_adjustment', 'not_completed', 'not_revealed',
+  'practice_answer_correct', 'practice_completion', 'provide_feedback',
+  'section_completion', 'speaking_part1', 'speaking_part2', 'speaking_part3',
+  'student_success', 'technology_in_education', 'ustadia_features_updates',
+  'vocabulary_learning', 'word_rain', 'writing_task1', 'writing_task2',
+};
 
-/// Copies maps and lists; every camelCase key also gets its snake_case twin.
-/// A key that already exists is never overwritten.
-dynamic withSnakeCaseKeys(dynamic value) {
-  if (value is List) return value.map(withSnakeCaseKeys).toList();
+/// `created_at` → `createdAt`, with the backend's rules.
+String toCamelCaseKey(String key) {
+  if (!_snakeKey.hasMatch(key) || _snakeEnumValueKeys.contains(key)) return key;
+  return key.replaceAllMapped(_snakeBoundary, (m) => m[1]!.toUpperCase());
+}
+
+/// Copies maps and lists with camelCase keys, for JSON that does not come
+/// through the v2 HTTP API (socket.io events). A key that already exists wins.
+dynamic withCamelCaseKeys(dynamic value) {
+  if (value is List) return value.map(withCamelCaseKeys).toList();
   if (value is Map) {
     final result = <String, dynamic>{};
-    value.forEach((key, val) => result[key.toString()] = withSnakeCaseKeys(val));
     value.forEach((key, val) {
-      final snake = toSnakeCase(key.toString());
-      if (!result.containsKey(snake)) result[snake] = withSnakeCaseKeys(val);
+      final name = key.toString();
+      if (toCamelCaseKey(name) == name) result[name] = withCamelCaseKeys(val);
+    });
+    value.forEach((key, val) {
+      final camel = toCamelCaseKey(key.toString());
+      result.putIfAbsent(camel, () => withCamelCaseKeys(val));
     });
     return result;
   }

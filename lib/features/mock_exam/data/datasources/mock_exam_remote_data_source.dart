@@ -96,11 +96,11 @@ class MockExamRemoteDataSource {
   Map<String, dynamic> sectionStartData(Map<String, dynamic> data) {
     final payload = mapValue(data['data']) ?? data;
     final sectionData = mapValue(payload['section']) ??
-        mapValue(payload['sub_section']) ??
         mapValue(payload['subSection']) ??
-        mapValue(payload['current_section']) ??
+        mapValue(payload['subSection']) ??
         mapValue(payload['currentSection']) ??
-        mapValue(payload['section_detail']) ??
+        mapValue(payload['currentSection']) ??
+        mapValue(payload['sectionDetail']) ??
         mapValue(payload['sectionDetail']) ??
         payload;
     final result = Map<String, dynamic>.from(sectionData);
@@ -114,20 +114,17 @@ class MockExamRemoteDataSource {
 
   void mergeSectionStartFields(Map<String, dynamic> sectionData, Map<String, dynamic> source) {
     sectionData['questions'] ??= source['questions'];
-    sectionData['time_remaining_seconds'] ??=
-        source['time_remaining_seconds'] ?? source['timeRemainingSeconds'];
-    sectionData['time_limit_seconds'] ??=
-        source['time_limit_seconds'] ?? source['timeLimitSeconds'];
-    sectionData['deadline_at'] ??= source['deadline_at'] ?? source['deadlineAt'];
+    sectionData['timeRemainingSeconds'] ??=
+        source['timeRemainingSeconds'];
+    sectionData['timeLimitSeconds'] ??=
+        source['timeLimitSeconds'];
+    sectionData['deadlineAt'] ??= source['deadlineAt'];
     sectionData['status'] ??= source['status'];
-    sectionData['audio_file_id'] ??=
-        source['audio_file_id'] ?? source['audioFileId'] ?? source['audio_id'] ?? source['audioId'];
-    sectionData['audio_file'] ??= source['audio_file'] ??
-        source['audioFile'] ??
+    sectionData['audioFileId'] ??=
+        source['audioFileId'] ?? source['audioId'];
+    sectionData['audioFile'] ??= source['audioFile'] ??
         source['audio'] ??
-        source['audio_url'] ??
         source['audioUrl'] ??
-        source['audio_file_url'] ??
         source['audioFileUrl'];
   }
 

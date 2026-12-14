@@ -17,10 +17,10 @@ class BillingPurchaseModel extends Equatable {
 
   factory BillingPurchaseModel.fromJson(Map<String, dynamic> json) => BillingPurchaseModel(
       id: json['id']?.toString() ?? '',
-      planId: json['plan_id']?.toString() ?? '',
+      planId: json['planId']?.toString() ?? '',
       amount: json['amount']?.toString() ?? '0',
-      checkoutUrl: json['checkout_url']?.toString() ?? '',
-      returnUrl: json['return_url']?.toString() ?? '');
+      checkoutUrl: json['checkoutUrl']?.toString() ?? '',
+      returnUrl: json['returnUrl']?.toString() ?? '');
 
   @override
   List<Object?> get props => [id, planId, amount, checkoutUrl, returnUrl];

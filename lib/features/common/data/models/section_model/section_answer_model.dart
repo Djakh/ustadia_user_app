@@ -7,8 +7,8 @@ class SectionEvidencePosition {
   bool get isValid => start >= 0 && end > start;
 
   factory SectionEvidencePosition.fromJson(Map<String, dynamic> json) => SectionEvidencePosition(
-      start: _toInt(json['start'] ?? json['start_position'] ?? json['startPosition']),
-      end: _toInt(json['end'] ?? json['end_position'] ?? json['endPosition']));
+      start: _toInt(json['start'] ?? json['startPosition']),
+      end: _toInt(json['end'] ?? json['endPosition']));
 
   static int _toInt(dynamic value, {int fallback = 0}) {
     if (value == null) return fallback;
@@ -86,17 +86,17 @@ class SectionAnswerModel {
       SectionAnswerModel(
           id: json['id']?.toString() ?? '',
           questionId:
-              json['question_id']?.toString() ?? json['assignment_question_id']?.toString() ?? '',
-          answerText: json['answer_text']?.toString() ?? '',
+              json['questionId']?.toString() ?? json['assignmentQuestionId']?.toString() ?? '',
+          answerText: json['answerText']?.toString() ?? '',
           isCorrect: _extractIsCorrect(json),
-          userSelected: _toBool(json['user_selected']) ||
+          userSelected: _toBool(json['userSelected']) ||
               (selectedAnswerId != null && selectedAnswerId == json['id']?.toString()),
-          orderIndex: _toInt(json['order_index']),
+          orderIndex: _toInt(json['orderIndex']),
           transcript: json['transcript']?.toString(),
-          startPosition: _toIntOrNull(json['start_position'] ?? json['startPosition']),
-          endPosition: _toIntOrNull(json['end_position'] ?? json['endPosition']),
-          audioStartTime: _toDoubleOrNull(json['audio_start_time'] ?? json['audioStartTime']),
-          audioEndTime: _toDoubleOrNull(json['audio_end_time'] ?? json['audioEndTime']),
+          startPosition: _toIntOrNull(json['startPosition']),
+          endPosition: _toIntOrNull(json['endPosition']),
+          audioStartTime: _toDoubleOrNull(json['audioStartTime']),
+          audioEndTime: _toDoubleOrNull(json['audioEndTime']),
           positions: sectionEvidencePositionsFromJson(json['positions']));
 
   static int _toInt(dynamic value, {int fallback = 0}) {
@@ -129,14 +129,10 @@ class SectionAnswerModel {
 
   static bool _extractIsCorrect(Map<String, dynamic> json) {
     const keys = [
-      'is_correct',
       'isCorrect',
       'correct',
-      'is_right',
       'isRight',
-      'correct_answer',
       'correctAnswer',
-      'is_answer_correct',
       'isAnswerCorrect',
     ];
     for (final key in keys) {

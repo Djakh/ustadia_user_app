@@ -16,8 +16,8 @@ class IntroSurveyAnswerModel {
 
   factory IntroSurveyAnswerModel.fromJson(Map<String, dynamic> json) => IntroSurveyAnswerModel(
       id: json['id']?.toString() ?? '',
-      text: json['answer_text']?.toString() ?? '',
-      sortOrder: json['sort_order'] is int ? json['sort_order'] as int : 0
+      text: json['answerText']?.toString() ?? '',
+      sortOrder: json['sortOrder'] is int ? json['sortOrder'] as int : 0
     );
 }
 
@@ -48,7 +48,7 @@ class IntroSurveyQuestionModel {
       id: json['id']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
       type: introSurveyQuestionTypeFromString(json['type']?.toString() ?? ''),
-      sortOrder: json['sort_order'] is int ? json['sort_order'] as int : 0,
+      sortOrder: json['sortOrder'] is int ? json['sortOrder'] as int : 0,
       answers: answers
     );
   }

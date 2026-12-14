@@ -149,11 +149,11 @@ Future<void> _pumpSectionFlashcards(WidgetTester tester, {bool isCompleted = fal
 
   final section = SectionModel.fromJson({
     'id': 'section_1',
-    'unit_id': 'unit_1',
-    'lesson_id': 'lesson_1',
+    'unitId': 'unit_1',
+    'lessonId': 'lesson_1',
     'type': 'vocabulary',
     'title': 'Vocabulary',
-    'flashcard_set_id': 'set_1',
+    'flashcardSetId': 'set_1',
     'iscompleted': isCompleted,
   });
   final router = GoRouter(routes: [
@@ -187,13 +187,13 @@ Dio _responseDio(Map<String, dynamic> response) {
 
 Map<String, dynamic> _sectionDetailResponse({bool hasSet = true}) => {
       'id': 'section_1',
-      'unit_id': 'unit_1',
-      'lesson_id': 'lesson_1',
+      'unitId': 'unit_1',
+      'lessonId': 'lesson_1',
       'type': 'vocabulary',
       'title': 'Vocabulary',
-      'flashcard_set_id': 'set_1',
+      'flashcardSetId': 'set_1',
       if (hasSet)
-        'flashcard_set': {
+        'flashcardSet': {
           'id': 'set_1',
           'title': 'Vocabulary',
           'description': '',
@@ -206,27 +206,27 @@ Map<String, dynamic> _sectionDetailResponse({bool hasSet = true}) => {
 
 Map<String, dynamic> _sectionQuestionResponse() => {
       'id': 'section_1',
-      'unit_id': 'unit_1',
-      'lesson_id': 'lesson_1',
+      'unitId': 'unit_1',
+      'lessonId': 'lesson_1',
       'type': 'vocabulary',
       'title': 'Vocabulary Fill Blanks',
       'content': 'Practice vocabulary with fill-in-the-blank exercises',
-      'flashcard_set_id': null,
-      'flashcard_set': null,
+      'flashcardSetId': null,
+      'flashcardSet': null,
       'questions': [
         {
           'id': 'question_1',
-          'section_id': 'section_1',
+          'sectionId': 'section_1',
           'type': 'fill-blank',
           'title': 'The ___ rises in the east.',
-          'order_index': 1,
-          'is_answered': false,
-          'number_of_blanks': 1,
-          'blank_answers': [
+          'orderIndex': 1,
+          'isAnswered': false,
+          'numberOfBlanks': 1,
+          'blankAnswers': [
             {'answer': null, 'position': 1}
           ],
           'answers': null,
-          'max_selections': 0,
+          'maxSelections': 0,
         }
       ],
       'totalQuestions': 1,

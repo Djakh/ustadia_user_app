@@ -20,11 +20,11 @@ class SectionStatsModel {
   });
 
   factory SectionStatsModel.fromJson(Map<String, dynamic> json) => SectionStatsModel(
-        sectionId: json['sectionId']?.toString() ?? json['section_id']?.toString() ?? '',
-        sectionType: json['sectionType']?.toString() ?? json['section_type']?.toString() ?? '',
-        totalQuestions: _toInt(json['totalQuestions'] ?? json['total_questions']),
-        answeredQuestions: _toInt(json['answeredQuestions'] ?? json['answered_questions']),
-        unansweredQuestions: _toInt(json['unansweredQuestions'] ?? json['unanswered_questions']),
+        sectionId: json['sectionId']?.toString() ?? '',
+        sectionType: json['sectionType']?.toString() ?? '',
+        totalQuestions: _toInt(json['totalQuestions']),
+        answeredQuestions: _toInt(json['answeredQuestions']),
+        unansweredQuestions: _toInt(json['unansweredQuestions']),
         correct: _toInt(json['correct']),
         incorrect: _toInt(json['incorrect']),
         pending: _toInt(json['pending']),

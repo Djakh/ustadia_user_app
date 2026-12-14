@@ -114,7 +114,7 @@ class AuthRemoteDataSource {
         data: {'tempId': tempId, 'otp': otp}, options: requestOptions);
     checkResponse(response);
     final data = response.data as Map<String, dynamic>;
-    return data['access_token']?.toString() ?? '';
+    return data['accessToken']?.toString() ?? '';
   }
 
   Future<String> resendOtp({required String tempId}) async {

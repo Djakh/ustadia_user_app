@@ -72,7 +72,7 @@ void main() {
     expect(detail.flashcards, hasLength(1));
   });
 
-  test('practice detail models keep every question from snake case responses', () async {
+  test('practice detail models keep every question from the responses', () async {
     final dio = Dio(BaseOptions(baseUrl: 'https://example.com'));
     dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
       handler.resolve(Response<Map<String, dynamic>>(
@@ -194,9 +194,9 @@ Map<String, dynamic> _responseFor(String path) {
       'texts': [
         {
           'id': 'text_1',
-          'practice_id': 'monkey_1',
+          'practiceId': 'monkey_1',
           'text': 'Typing detail text',
-          'order_index': 1,
+          'orderIndex': 1,
         }
       ]
     };
@@ -217,33 +217,33 @@ Map<String, dynamic> _snakeCaseResponseFor(String path) {
     return {
       'id': 'listen_1',
       'title': 'Listen',
-      'total_questions': 2,
-      'listen_tap_questions': [
+      'totalQuestions': 2,
+      'listenTapQuestions': [
         {
           'id': 'listen_question_1',
-          'listen_tap_id': 'listen_1',
-          'order_index': 1,
+          'listenTapId': 'listen_1',
+          'orderIndex': 1,
           'options': [
             {
               'id': 'listen_option_1',
-              'listen_tap_question_id': 'listen_question_1',
+              'listenTapQuestionId': 'listen_question_1',
               'word': 'Hello',
-              'is_correct': true,
-              'order_index': 1,
+              'isCorrect': true,
+              'orderIndex': 1,
             }
           ]
         },
         {
           'id': 'listen_question_2',
-          'listen_tap_id': 'listen_1',
-          'order_index': 2,
+          'listenTapId': 'listen_1',
+          'orderIndex': 2,
           'options': [
             {
               'id': 'listen_option_2',
-              'listen_tap_question_id': 'listen_question_2',
+              'listenTapQuestionId': 'listen_question_2',
               'word': 'Bye',
-              'is_correct': true,
-              'order_index': 1,
+              'isCorrect': true,
+              'orderIndex': 1,
             }
           ]
         },
@@ -254,19 +254,19 @@ Map<String, dynamic> _snakeCaseResponseFor(String path) {
     return {
       'id': 'words_1',
       'title': 'Words',
-      'word_match_questions': [
+      'wordMatchQuestions': [
         {
           'id': 'word_question_1',
           'options': [
-            {'id': 'source_1', 'word': 'Hello', 'type': 'source', 'pair_id': 1, 'order_index': 1},
-            {'id': 'target_1', 'word': 'Salom', 'type': 'target', 'pair_id': 1, 'order_index': 2},
+            {'id': 'source_1', 'word': 'Hello', 'type': 'source', 'pairId': 1, 'orderIndex': 1},
+            {'id': 'target_1', 'word': 'Salom', 'type': 'target', 'pairId': 1, 'orderIndex': 2},
           ]
         },
         {
           'id': 'word_question_2',
           'options': [
-            {'id': 'source_2', 'word': 'Bye', 'type': 'source', 'pair_id': 2, 'order_index': 3},
-            {'id': 'target_2', 'word': 'Xayr', 'type': 'target', 'pair_id': 2, 'order_index': 4},
+            {'id': 'source_2', 'word': 'Bye', 'type': 'source', 'pairId': 2, 'orderIndex': 3},
+            {'id': 'target_2', 'word': 'Xayr', 'type': 'target', 'pairId': 2, 'orderIndex': 4},
           ]
         },
       ],
@@ -276,24 +276,24 @@ Map<String, dynamic> _snakeCaseResponseFor(String path) {
     return {
       'id': 'sentence_1',
       'title': 'Sentence',
-      'total_questions': 2,
-      'sentence_builder_questions': [
+      'totalQuestions': 2,
+      'sentenceBuilderQuestions': [
         {
           'id': 'sentence_question_1',
-          'sentence_builder_id': 'sentence_1',
-          'order_index': 1,
-          'sentence_builder_words': [
-            {'id': 'word_2', 'word': 'learn', 'correct_position': 2, 'order_index': 1},
-            {'id': 'word_1', 'word': 'I', 'correct_position': 1, 'order_index': 2},
+          'sentenceBuilderId': 'sentence_1',
+          'orderIndex': 1,
+          'sentenceBuilderWords': [
+            {'id': 'word_2', 'word': 'learn', 'correctPosition': 2, 'orderIndex': 1},
+            {'id': 'word_1', 'word': 'I', 'correctPosition': 1, 'orderIndex': 2},
           ]
         },
         {
           'id': 'sentence_question_2',
-          'sentence_builder_id': 'sentence_1',
-          'order_index': 2,
-          'sentence_builder_words': [
-            {'id': 'word_4', 'word': 'practice', 'correct_position': 2, 'order_index': 1},
-            {'id': 'word_3', 'word': 'You', 'correct_position': 1, 'order_index': 2},
+          'sentenceBuilderId': 'sentence_1',
+          'orderIndex': 2,
+          'sentenceBuilderWords': [
+            {'id': 'word_4', 'word': 'practice', 'correctPosition': 2, 'orderIndex': 1},
+            {'id': 'word_3', 'word': 'You', 'correctPosition': 1, 'orderIndex': 2},
           ]
         },
       ],

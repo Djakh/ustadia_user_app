@@ -13,10 +13,10 @@ void main() {
   });
 
   group('AiChatMessageModel', () {
-    test('parses snake case fields and string boolean values', () {
+    test('parses camelCase fields and string boolean values', () {
       final message = AiChatMessageModel.fromJson({
-        'topic_id': 'topic-1',
-        'user_id': 'user-1',
+        'topicId': 'topic-1',
+        'userId': 'user-1',
         'role': 'assistant',
         'content': 'Done',
         'createdAt': '2026-05-19T10:00:00.000Z',

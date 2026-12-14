@@ -30,10 +30,10 @@ class MockExamAttemptModel {
     final attemptData =
         json['attempt'] is Map<String, dynamic> ? json['attempt'] as Map<String, dynamic> : json;
     final resolvedAttemptId =
-        attemptData['attempt_id']?.toString() ?? attemptData['id']?.toString() ?? '';
-    final resolvedMockExamId = attemptData['mock_exam_id']?.toString() ??
+        attemptData['attemptId']?.toString() ?? attemptData['id']?.toString() ?? '';
+    final resolvedMockExamId = attemptData['mockExamId']?.toString() ??
         mockExamId ??
-        json['mock_exam_id']?.toString() ??
+        json['mockExamId']?.toString() ??
         '';
     final componentsJson = json['components'] ?? attemptData['components'];
     final components = (componentsJson as List<dynamic>?)
@@ -47,15 +47,15 @@ class MockExamAttemptModel {
         attemptId: resolvedAttemptId,
         mockExamId: resolvedMockExamId,
         status: attemptData['status']?.toString() ?? '',
-        isFinished: mockExamBool(attemptData['is_finished']),
-        startedAt: DateTime.tryParse(attemptData['started_at']?.toString() ?? ''),
-        finishedAt: DateTime.tryParse(attemptData['finished_at']?.toString() ?? ''),
+        isFinished: mockExamBool(attemptData['isFinished']),
+        startedAt: DateTime.tryParse(attemptData['startedAt']?.toString() ?? ''),
+        finishedAt: DateTime.tryParse(attemptData['finishedAt']?.toString() ?? ''),
         timeLimitMinutes:
-            mockExamIntOrNull(json['time_limit_minutes'] ?? attemptData['time_limit_minutes']),
+            mockExamIntOrNull(json['timeLimitMinutes'] ?? attemptData['timeLimitMinutes']),
         timeRemainingSeconds: mockExamIntOrNull(
-            json['time_remaining_seconds'] ?? attemptData['time_remaining_seconds']),
-        currentComponent: attemptData['current_component']?.toString() ?? '',
-        currentSubSectionId: attemptData['current_sub_section_id']?.toString() ?? '',
+            json['timeRemainingSeconds'] ?? attemptData['timeRemainingSeconds']),
+        currentComponent: attemptData['currentComponent']?.toString() ?? '',
+        currentSubSectionId: attemptData['currentSubSectionId']?.toString() ?? '',
         components: components);
   }
 }
@@ -100,7 +100,7 @@ class MockExamComponentModel {
       {required String mockExamId, required String attemptId}) {
     final type = json['type']?.toString() ?? '';
     final status = json['status']?.toString() ?? '';
-    final subSections = (json['sub_sections'] as List<dynamic>?)
+    final subSections = (json['subSections'] as List<dynamic>?)
             ?.whereType<Map<String, dynamic>>()
             .map((item) => SectionModel.fromJson(item,
                 source: SectionSource.mockExam, mockId: mockExamId, mockAttemptId: attemptId))
@@ -113,13 +113,13 @@ class MockExamComponentModel {
         id: json['id']?.toString() ?? '',
         type: type,
         title: json['title']?.toString() ?? SectionModel.formatTypeLabel(type),
-        orderIndex: mockExamInt(json['order_index']),
+        orderIndex: mockExamInt(json['orderIndex']),
         status: status,
-        isAvailable: mockExamBool(json['is_available'], fallback: status != 'locked'),
-        isCompleted: mockExamBool(json['is_completed']) || status == 'completed',
-        timeLimitSeconds: mockExamIntOrNull(json['time_limit_seconds']),
-        timeRemainingSeconds: mockExamIntOrNull(json['time_remaining_seconds']),
-        bandScore: mockExamNumOrNull(json['band_score']),
+        isAvailable: mockExamBool(json['isAvailable'], fallback: status != 'locked'),
+        isCompleted: mockExamBool(json['isCompleted']) || status == 'completed',
+        timeLimitSeconds: mockExamIntOrNull(json['timeLimitSeconds']),
+        timeRemainingSeconds: mockExamIntOrNull(json['timeRemainingSeconds']),
+        bandScore: mockExamNumOrNull(json['bandScore']),
         subSections: subSections,
         directSection: directSection);
   }
@@ -156,8 +156,8 @@ class MockExamResultModel {
       required this.components});
 
   factory MockExamResultModel.fromJson(Map<String, dynamic> json) {
-    final scores = json['component_scores'] is Map<String, dynamic>
-        ? json['component_scores'] as Map<String, dynamic>
+    final scores = json['componentScores'] is Map<String, dynamic>
+        ? json['componentScores'] as Map<String, dynamic>
         : const <String, dynamic>{};
     final components = (json['components'] as List<dynamic>?)
             ?.whereType<Map<String, dynamic>>()
@@ -165,18 +165,18 @@ class MockExamResultModel {
             .toList() ??
         const [];
     return MockExamResultModel(
-        attemptId: json['attempt_id']?.toString() ?? '',
-        mockExamId: json['mock_exam_id']?.toString() ?? '',
+        attemptId: json['attemptId']?.toString() ?? '',
+        mockExamId: json['mockExamId']?.toString() ?? '',
         status: json['status']?.toString() ?? '',
-        gradingStatus: json['grading_status']?.toString() ?? '',
-        startedAt: DateTime.tryParse(json['started_at']?.toString() ?? ''),
-        finishedAt: DateTime.tryParse(json['finished_at']?.toString() ?? ''),
-        overallBand: mockExamNumOrNull(json['overall_band'] ?? json['total_band_score']),
+        gradingStatus: json['gradingStatus']?.toString() ?? '',
+        startedAt: DateTime.tryParse(json['startedAt']?.toString() ?? ''),
+        finishedAt: DateTime.tryParse(json['finishedAt']?.toString() ?? ''),
+        overallBand: mockExamNumOrNull(json['overallBand'] ?? json['totalBandScore']),
         listeningBand:
-            mockExamBand(scores['listening']) ?? mockExamNumOrNull(json['listening_band']),
-        readingBand: mockExamBand(scores['reading']) ?? mockExamNumOrNull(json['reading_band']),
-        writingBand: mockExamBand(scores['writing']) ?? mockExamNumOrNull(json['writing_band']),
-        speakingBand: mockExamBand(scores['speaking']) ?? mockExamNumOrNull(json['speaking_band']),
+            mockExamBand(scores['listening']) ?? mockExamNumOrNull(json['listeningBand']),
+        readingBand: mockExamBand(scores['reading']) ?? mockExamNumOrNull(json['readingBand']),
+        writingBand: mockExamBand(scores['writing']) ?? mockExamNumOrNull(json['writingBand']),
+        speakingBand: mockExamBand(scores['speaking']) ?? mockExamNumOrNull(json['speakingBand']),
         feedback: json['feedback']?.toString() ?? '',
         components: components);
   }
@@ -193,8 +193,8 @@ class MockExamResultComponentModel {
   factory MockExamResultComponentModel.fromJson(Map<String, dynamic> json) =>
       MockExamResultComponentModel(
           type: json['type']?.toString() ?? '',
-          bandScore: mockExamNumOrNull(json['band_score']),
-          totalQuestions: mockExamInt(json['total_questions']));
+          bandScore: mockExamNumOrNull(json['bandScore']),
+          totalQuestions: mockExamInt(json['totalQuestions']));
 
   String get title => SectionModel.formatTypeLabel(type);
 }
@@ -232,24 +232,24 @@ class MockExamHistoryModel {
       required this.speakingBand});
 
   factory MockExamHistoryModel.fromJson(Map<String, dynamic> json, int index) {
-    final mockExam = json['mock_exam'] is Map<String, dynamic>
-        ? json['mock_exam'] as Map<String, dynamic>
+    final mockExam = json['mockExam'] is Map<String, dynamic>
+        ? json['mockExam'] as Map<String, dynamic>
         : const <String, dynamic>{};
     return MockExamHistoryModel(
-        attemptId: json['attempt_id']?.toString() ?? '',
-        mockExamId: mockExam['id']?.toString() ?? json['mock_exam_id']?.toString() ?? '',
+        attemptId: json['attemptId']?.toString() ?? '',
+        mockExamId: mockExam['id']?.toString() ?? json['mockExamId']?.toString() ?? '',
         mockExamTitle: mockExam['title']?.toString() ?? '',
         mockExamDescription: mockExam['description']?.toString() ?? '',
-        timeLimitMinutes: mockExamIntOrNull(mockExam['time_limit_minutes']),
-        attemptNumber: mockExamInt(json['attempt_number'], fallback: index + 1),
-        startedAt: DateTime.tryParse(json['started_at']?.toString() ?? ''),
-        finishedAt: DateTime.tryParse(json['finished_at']?.toString() ?? ''),
-        isFinished: mockExamBool(json['is_finished']),
-        overallBand: mockExamNumOrNull(json['overall_band'] ?? json['total_band_score']),
-        listeningBand: mockExamNumOrNull(json['listening_band']),
-        readingBand: mockExamNumOrNull(json['reading_band']),
-        writingBand: mockExamNumOrNull(json['writing_band']),
-        speakingBand: mockExamNumOrNull(json['speaking_band']));
+        timeLimitMinutes: mockExamIntOrNull(mockExam['timeLimitMinutes']),
+        attemptNumber: mockExamInt(json['attemptNumber'], fallback: index + 1),
+        startedAt: DateTime.tryParse(json['startedAt']?.toString() ?? ''),
+        finishedAt: DateTime.tryParse(json['finishedAt']?.toString() ?? ''),
+        isFinished: mockExamBool(json['isFinished']),
+        overallBand: mockExamNumOrNull(json['overallBand'] ?? json['totalBandScore']),
+        listeningBand: mockExamNumOrNull(json['listeningBand']),
+        readingBand: mockExamNumOrNull(json['readingBand']),
+        writingBand: mockExamNumOrNull(json['writingBand']),
+        speakingBand: mockExamNumOrNull(json['speakingBand']));
   }
 }
 
@@ -269,7 +269,7 @@ num? mockExamNumOrNull(dynamic value) {
 }
 
 num? mockExamBand(dynamic value) {
-  if (value is Map<String, dynamic>) return mockExamNumOrNull(value['band_score']);
+  if (value is Map<String, dynamic>) return mockExamNumOrNull(value['bandScore']);
   return mockExamNumOrNull(value);
 }
 

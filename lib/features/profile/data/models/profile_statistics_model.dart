@@ -53,9 +53,9 @@ class ProfileLevelModel {
       name: ProfileLocalizedText.fromJson(json['name']),
       description: ProfileLocalizedText.fromJson(json['description']),
       isPublic: json['isPublic'] == true,
-      teacherId: json['teacher_id']?.toString(),
-      createdAt: json['created_at']?.toString() ?? '',
-      updatedAt: json['updated_at']?.toString() ?? '');
+      teacherId: json['teacherId']?.toString(),
+      createdAt: json['createdAt']?.toString() ?? '',
+      updatedAt: json['updatedAt']?.toString() ?? '');
 
   factory ProfileLevelModel.fromString(String value) => ProfileLevelModel(
       id: '',

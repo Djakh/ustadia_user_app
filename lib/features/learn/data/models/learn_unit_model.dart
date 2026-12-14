@@ -43,7 +43,7 @@ class LearnUnitModel {
         : int.tryParse(totalSectionsValue?.toString() ?? '') ?? 0;
     return LearnUnitModel(
         id: json['id']?.toString() ?? '',
-        unitNumber: json['order_index'] is int ? json['order_index'] as int : 0,
+        unitNumber: json['orderIndex'] is int ? json['orderIndex'] as int : 0,
         title: json['title']?.toString() ?? '',
         description: json['description']?.toString() ?? '',
         totalSections: totalSections,

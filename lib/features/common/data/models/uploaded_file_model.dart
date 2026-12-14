@@ -15,10 +15,9 @@ class UploadedFileModel {
   factory UploadedFileModel.fromJson(Map<String, dynamic> json) => UploadedFileModel(
       id: json['id']?.toString() ?? '',
       filename: json['filename']?.toString() ?? json['originalName']?.toString() ?? '',
-      path: json['path']?.toString() ?? json['file_path']?.toString() ?? '',
+      path: json['path']?.toString() ?? json['filePath']?.toString() ?? '',
       mimetype: json['mimetype']?.toString() ?? json['mimeType']?.toString() ?? '',
       url: json['url']?.toString() ??
-          json['file_url']?.toString() ??
           json['fileUrl']?.toString() ??
           '');
 }

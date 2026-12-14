@@ -26,8 +26,8 @@ void main() {
       final page = options.queryParameters['page'] as int;
       return {
         'data': [
-          {'id': 'lesson_${page}a', 'order_index': 10 - page * 2},
-          {'id': 'lesson_${page}b', 'order_index': 11 - page * 2},
+          {'id': 'lesson_${page}a', 'orderIndex': 10 - page * 2},
+          {'id': 'lesson_${page}b', 'orderIndex': 11 - page * 2},
         ],
         'page': page,
         'limit': 2,
@@ -48,7 +48,7 @@ void main() {
     final dio = fakeDio(
         (_) => {
               'data': [
-                {'id': 'unit_1', 'order_index': 1}
+                {'id': 'unit_1', 'orderIndex': 1}
               ]
             },
         calls);
@@ -69,7 +69,7 @@ void main() {
       if (lessonId == 'old') return slowAnswer.future;
       return {
         'data': [
-          {'id': 'new_unit', 'order_index': 1}
+          {'id': 'new_unit', 'orderIndex': 1}
         ]
       };
     }, []);
@@ -84,7 +84,7 @@ void main() {
 
     slowAnswer.complete({
       'data': [
-        {'id': 'old_unit', 'order_index': 1}
+        {'id': 'old_unit', 'orderIndex': 1}
       ]
     });
     await pumpEventQueue();

@@ -70,7 +70,7 @@ class TeacherModel {
 
   factory TeacherModel.fromJson(Map<String, dynamic> json) => TeacherModel(
         id: json['id']?.toString() ?? '',
-        teacherId: json['teacher_id']?.toString() ?? '',
+        teacherId: json['teacherId']?.toString() ?? '',
         firstName: json['firstName']?.toString() ?? '',
         lastName: json['lastName']?.toString() ?? '',
         email: json['email']?.toString() ?? '',
@@ -80,7 +80,7 @@ class TeacherModel {
             ? TeacherClassModel.fromJson(json['class'] as Map<String, dynamic>)
             : null,
         isActive: json['isActive'] == true,
-        createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
+        createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
       );
 
   static UserLevelModel? parseLevel(dynamic value) {

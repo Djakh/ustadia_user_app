@@ -19,9 +19,9 @@ class LearnFlashcardModel {
         id: json['id']?.toString() ?? '',
         front: json['front']?.toString() ?? '',
         back: json['back']?.toString(),
-        order: _toInt(json['order'] ?? json['order_index']),
+        order: _toInt(json['order'] ?? json['orderIndex']),
         status: json['status']?.toString() ?? '',
-        isAnswered: _toBoolOrNull(json['is_answered'] ?? json['isAnswered']),
+        isAnswered: _toBoolOrNull(json['isAnswered']),
       );
 
   LearnFlashcardModel copyWith({

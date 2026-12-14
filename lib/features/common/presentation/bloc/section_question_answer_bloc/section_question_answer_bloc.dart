@@ -274,7 +274,7 @@ class QuestionAnswerBloc extends Bloc<SectionQuestionAnswerEvent, QuestionAnswer
       }
       if (parsedResults.isNotEmpty) return parsedResults.first;
     }
-    if (response.containsKey('question_id') || response.containsKey('is_correct')) {
+    if (response.containsKey('questionId') || response.containsKey('isCorrect')) {
       return LearnQuestionAnswerResultModel.fromJson(response);
     }
     final items = response['data'];

@@ -16,10 +16,10 @@ class PracticeSentenceBuilderStatusResponse {
   factory PracticeSentenceBuilderStatusResponse.fromJson(Map<String, dynamic> json) =>
       PracticeSentenceBuilderStatusResponse(
         sentenceBuilderId:
-            (json['sentenceBuilderId'] ?? json['sentence_builder_id'])?.toString() ?? '',
+            (json['sentenceBuilderId'])?.toString() ?? '',
         status: json['status']?.toString() ?? '',
-        correctAnswers: _toInt(json['correctAnswers'] ?? json['correct_answers']),
-        wrongAnswers: _toInt(json['wrongAnswers'] ?? json['wrong_answers']),
+        correctAnswers: _toInt(json['correctAnswers']),
+        wrongAnswers: _toInt(json['wrongAnswers']),
         message: json['message']?.toString() ?? '',
       );
 }

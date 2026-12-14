@@ -39,14 +39,14 @@ class NotificationInvitationModel {
   factory NotificationInvitationModel.fromJson(Map<String, dynamic> json) =>
       NotificationInvitationModel(
         id: json['id']?.toString() ?? '',
-        teacherId: json['teacher_id']?.toString() ?? '',
-        studentId: json['student_id']?.toString() ?? '',
+        teacherId: json['teacherId']?.toString() ?? '',
+        studentId: json['studentId']?.toString() ?? '',
         status: json['status']?.toString() ?? '',
         message: json['message']?.toString() ?? '',
-        classId: json['class_id']?.toString() ?? '',
+        classId: json['classId']?.toString() ?? '',
         level: json['level']?.toString() ?? '',
-        createdAt: _parseDate(json['created_at']),
-        updatedAt: _parseDate(json['updated_at']),
+        createdAt: _parseDate(json['createdAt']),
+        updatedAt: _parseDate(json['updatedAt']),
       );
 }
 
@@ -112,12 +112,12 @@ class NotificationApiModel {
         type: json['type']?.toString() ?? '',
         title: json['title']?.toString() ?? '',
         message: json['message']?.toString() ?? '',
-        isRead: _toBool(json['is_read'] ?? json['isRead']),
+        isRead: _toBool(json['isRead']),
         invitation: json['invitation'] is Map<String, dynamic>
             ? NotificationInvitationModel.fromJson(json['invitation'] as Map<String, dynamic>)
             : null,
-        createdAt: _parseDate(json['created_at']),
-        updatedAt: _parseDate(json['updated_at']),
+        createdAt: _parseDate(json['createdAt']),
+        updatedAt: _parseDate(json['updatedAt']),
       );
 }
 
