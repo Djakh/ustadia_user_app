@@ -9,7 +9,7 @@ class AiChatRemoteDataSource {
   AiChatRemoteDataSource({required this.dio});
 
   Future<List<AiChatTopicModel>> fetchTopics({required int page, required int limit}) async {
-    final response = await dio.get('/student/ai-chat/topics',
+    final response = await dio.get('/students/ai-chat/topics',
         queryParameters: {'page': page, 'limit': limit});
     final data = response.data as Map<String, dynamic>;
     final items = data['data'] as List<dynamic>? ?? [];
@@ -18,7 +18,7 @@ class AiChatRemoteDataSource {
 
   Future<List<AiChatMessageModel>> fetchMessages(
       {required String topicId, required int page, required int limit}) async {
-    final response = await dio.get('/student/ai-chat/topics/$topicId/messages',
+    final response = await dio.get('/students/ai-chat/topics/$topicId/messages',
         queryParameters: {'page': page, 'limit': limit});
     final data = response.data as Map<String, dynamic>;
     final items = data['messages'] as List<dynamic>? ?? [];
@@ -26,7 +26,7 @@ class AiChatRemoteDataSource {
   }
 
   Future<LivekitTokenModel> fetchLivekitToken({required String topicId}) async {
-    final response = await dio.post('/student/ai-chat/livekit/token', data: {'topicId': topicId});
+    final response = await dio.post('/students/ai-chat/livekit/token', data: {'topicId': topicId});
     return LivekitTokenModel.fromJson(response.data as Map<String, dynamic>);
   }
 }

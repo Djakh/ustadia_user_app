@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:flutter/foundation.dart';
+import 'package:ustadia_user_app/core/network/api_v2.dart';
 import 'package:ustadia_user_app/core/network/dio_error_message.dart';
 
 class DioClient {
@@ -19,7 +20,8 @@ class DioClient {
       {String? baseUrl,
       String Function()? accessTokenGetter,
       Future<void> Function()? onUnauthorized,
-      void Function()? onSubscriptionExpired}) {
+      void Function()? onSubscriptionExpired,
+      bool apiV2 = false}) {
     final options = BaseOptions(
       baseUrl: baseUrl ?? 'https://jsonplaceholder.typicode.com',
       connectTimeout: const Duration(seconds: 10),
@@ -28,6 +30,8 @@ class DioClient {
     );
 
     final dio = Dio(options);
+    // Before the cache, so cached answers are already in the shape the models read.
+    if (apiV2) dio.interceptors.add(ApiV2Interceptor());
     final cacheOptions = CacheOptions(
         store: _cacheStore,
         policy: CachePolicy.request,

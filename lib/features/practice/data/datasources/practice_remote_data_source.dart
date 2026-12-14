@@ -69,14 +69,14 @@ class PracticeRemoteDataSource {
   }
 
   Future<List<MonkeyTypePracticeModel>> fetchMonkeyTypePractices() async {
-    final response = await dio.get('/student/monkey-type');
+    final response = await dio.get('/students/monkey-type');
     final items = _itemsFrom(response.data);
     return items.whereType<Map<String, dynamic>>().map(MonkeyTypePracticeModel.fromJson).toList();
   }
 
   Future<MonkeyTypePracticeModel> fetchMonkeyTypePractice(String practiceId) async {
     final response =
-        await dio.get('/student/monkey-type/$practiceId', options: freshRequestOptions);
+        await dio.get('/students/monkey-type/$practiceId', options: freshRequestOptions);
     return MonkeyTypePracticeModel.fromJson(_detailFrom(response.data));
   }
 
@@ -88,7 +88,7 @@ class PracticeRemoteDataSource {
     }
 
     final response =
-        await dio.get('/student/monkey-type/$practiceId/texts', options: freshRequestOptions);
+        await dio.get('/students/monkey-type/$practiceId/texts', options: freshRequestOptions);
     final data = response.data;
     final items =
         data is List ? data : _listFrom((data as Map<String, dynamic>)['data'] ?? data['texts']);
@@ -107,7 +107,7 @@ class PracticeRemoteDataSource {
     required int totalChars,
     required int timeTakenSeconds,
   }) async {
-    final response = await dio.post('/student/monkey-type/$practiceId/answers', data: {
+    final response = await dio.post('/students/monkey-type/$practiceId/answers', data: {
       'text': text,
       'wpm': wpm,
       'accuracy': accuracy,

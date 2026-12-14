@@ -74,13 +74,12 @@ class UserRemoteDataSource {
     await dio.post('/users/devices', data: {'token': token, 'deviceType': deviceType});
   }
 
+  /// `deviceType` is kept for callers; the backend only needs the token.
   Future<void> unregisterDevice(
       {String? token, String? deviceType, bool skipUnauthorizedLogout = false}) async {
-    final data = <String, dynamic>{};
-    if (token != null && token.isNotEmpty) data['token'] = token;
-    if (deviceType != null && deviceType.isNotEmpty) data['deviceType'] = deviceType;
-    await dio.delete('/users/devices',
-        data: data.isEmpty ? null : data,
+    // Without a token there is nothing to remove (the backend did nothing either).
+    if (token == null || token.isEmpty) return;
+    await dio.delete('/users/devices/${Uri.encodeComponent(token)}',
         options: Options(extra: {'skipUnauthorizedLogout': skipUnauthorizedLogout}));
   }
 }

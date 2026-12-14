@@ -17,7 +17,7 @@ class MockExamRemoteDataSource {
 
   /// Keep this relative to [dio.options.baseUrl]. The injected Dio client is
   /// the single source of truth for whether the app calls production or dev.
-  String get baseUrl => '/student/ielts-mocks';
+  String get baseUrl => '/students/ielts-mocks';
 
   Future<PaginationResult<MockExamModel>> fetchMockExams({int page = 1, int limit = 10}) async {
     final response = await dio.get(baseUrl,

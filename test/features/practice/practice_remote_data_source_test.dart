@@ -24,7 +24,7 @@ void main() {
       '/students/practice/listen-tap/listen_1',
       '/students/practice/word-match/words_1',
       '/students/practice/sentence-builder/sentence_1',
-      '/student/monkey-type/monkey_1',
+      '/students/monkey-type/monkey_1',
     ]);
     expect(flashcards.flashcards.single.front, 'Hello');
     expect(listenTap.questions, hasLength(2));

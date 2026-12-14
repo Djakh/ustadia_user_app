@@ -19,8 +19,8 @@ void main() {
     expect(requestedUris.map((uri) => uri.origin),
         everyElement('https://backend.ustadia.findecor.io'));
     expect(requestedUris.map((uri) => uri.path), [
-      '/student/ielts-mocks',
-      '/student/ielts-mocks/mock-1/generate-temp-token',
+      '/students/ielts-mocks',
+      '/students/ielts-mocks/mock-1/generate-temp-token',
     ]);
   });
 

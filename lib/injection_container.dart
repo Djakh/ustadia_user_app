@@ -263,6 +263,8 @@ Future<void> initDependencies() async {
 
 Dio createApiDio() => DioClient.create(
     baseUrl: apiBaseUrl,
+    // Backend API v2: requests go to /v2/... (see core/network/api_v2.dart).
+    apiV2: true,
     accessTokenGetter: () => sl<AuthLocalDataSource>().getAccessToken(),
     onUnauthorized: () => SessionLogoutService.logout(
         authLocalDataSource: sl<AuthLocalDataSource>(),
