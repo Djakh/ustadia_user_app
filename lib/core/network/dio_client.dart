@@ -20,7 +20,7 @@ class DioClient {
       {String? baseUrl,
       String Function()? accessTokenGetter,
       Future<void> Function()? onUnauthorized,
-      void Function()? onSubscriptionExpired,
+      void Function(bool expired)? onSubscriptionExpired,
       bool apiV2 = false}) {
     final options = BaseOptions(
       baseUrl: baseUrl ?? 'https://jsonplaceholder.typicode.com',
@@ -71,9 +71,9 @@ class DioClient {
           onUnauthorized != null) {
         await onUnauthorized();
       }
-      if (DioErrorMessage.isSubscriptionExpiredResponse(error.response) &&
+      if (DioErrorMessage.isPaywallResponse(error.response) &&
           accessToken.isNotEmpty) {
-        onSubscriptionExpired?.call();
+        onSubscriptionExpired?.call(DioErrorMessage.isSubscriptionExpiredResponse(error.response));
       }
       return handler.next(error);
     }));

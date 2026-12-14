@@ -1,12 +1,13 @@
 import 'dart:math' as math;
 
-/// Opens the paywall when the backend answers `402 SUBSCRIPTION_EXPIRED`.
+/// Opens the paywall when the backend answers `402 SUBSCRIPTION_EXPIRED` (plan
+/// ended) or `402 SUBSCRIPTION_REQUIRED` (never had one).
 ///
 /// One screen usually fires several requests at once, so the paywall is opened
 /// only once per burst: never while it is already visible, never on auth pages
 /// (they replace the whole stack) and not again right after the student closed it.
 class SubscriptionExpiredHandler {
-  final void Function() openPaywall;
+  final void Function(bool expired) openPaywall;
   final String Function() currentPath;
   final Set<String> ignoredPaths;
   final Duration reopenCooldown;
@@ -38,11 +39,11 @@ class SubscriptionExpiredHandler {
     return closedAt != null && clock().difference(closedAt) < reopenCooldown;
   }
 
-  void handle() {
+  void handle([bool expired = true]) {
     if (isPaywallVisible || isOpening || isCoolingDown) return;
     if (ignoredPaths.contains(currentPath())) return;
     pendingSince = clock();
-    openPaywall();
+    openPaywall(expired);
   }
 
   /// Called by the subscription page itself, so a page opened by the student

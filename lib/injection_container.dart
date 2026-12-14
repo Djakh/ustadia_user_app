@@ -95,8 +95,8 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<TutorialStorageService>(() => TutorialStorageService(prefs: sl()));
   sl.registerLazySingleton<AuthLocalDataSource>(() => AuthLocalDataSource(prefs: sl()));
   sl.registerLazySingleton<SubscriptionExpiredHandler>(() => SubscriptionExpiredHandler(
-      openPaywall: () => appRouter.push(subscriptionRoute,
-          extra: const SubscriptionPageParams(isExpired: true)),
+      openPaywall: (expired) => appRouter.push(subscriptionRoute,
+          extra: SubscriptionPageParams(isExpired: expired)),
       currentPath: () => appRouter.routerDelegate.currentConfiguration.uri.path,
       ignoredPaths: const {splashRoute, onboardingRoute, loginRoute, otpRoute, signUpRoute}));
   sl.registerLazySingleton<Dio>(createApiDio);
@@ -272,7 +272,7 @@ Dio createApiDio() => DioClient.create(
             sl.isRegistered<UserRemoteDataSource>() ? sl<UserRemoteDataSource>() : null,
         unregisterDevice: false,
         resetSessionData: resetTeacherScopedData),
-    onSubscriptionExpired: () => sl<SubscriptionExpiredHandler>().handle());
+    onSubscriptionExpired: (expired) => sl<SubscriptionExpiredHandler>().handle(expired));
 
 Future<void> resetTeacherScopedData() async {
   await DioClient.clearCache();

@@ -38,7 +38,7 @@ void main() {
       ..on('GET /students/billing/plans', FakeResponse(prodPlans()))
       ..on(meRoute, FakeResponse(notSubscribedJson()))
       ..on('POST /students/billing/purchase', FakeResponse(purchaseJson(), statusCode: 201));
-    handler = SubscriptionExpiredHandler(openPaywall: () {}, currentPath: () => '/');
+    handler = SubscriptionExpiredHandler(openPaywall: (_) {}, currentPath: () => '/');
     final dataSource = BillingRemoteDataSource(dio: api.dio);
     final store = SubscriptionStore(billingRemoteDataSource: dataSource);
     sl

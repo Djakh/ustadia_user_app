@@ -31,19 +31,24 @@ void main() {
   const expiredBody = {'statusCode': 402, 'code': 'SUBSCRIPTION_EXPIRED'};
   late _QueueAdapter adapter;
   late int expiredCalls;
+  late List<bool> expiredFlags;
   late String token;
 
   Dio createDio() => DioClient.create(
       baseUrl: 'https://example.com',
       accessTokenGetter: () => token,
       onUnauthorized: () async {},
-      onSubscriptionExpired: () => expiredCalls++)
+      onSubscriptionExpired: (expired) {
+        expiredCalls++;
+        expiredFlags.add(expired);
+      })
     ..httpClientAdapter = adapter;
 
   setUp(() async {
     await DioClient.clearCache();
     adapter = _QueueAdapter();
     expiredCalls = 0;
+    expiredFlags = [];
     token = 'access-token-value';
   });
 
@@ -55,8 +60,20 @@ void main() {
         .then<DioException?>((_) => null, onError: (Object error) => error as DioException);
 
     expect(expiredCalls, 1);
+    expect(expiredFlags, [true]);
     expect(error?.response?.statusCode, 402);
     expect(DioErrorMessage.from(error!), DioErrorMessage.subscriptionExpiredMessage);
+  });
+
+  test('402 SUBSCRIPTION_REQUIRED opens the paywall without the expired banner', () async {
+    adapter.add(402, {'statusCode': 402, 'code': 'SUBSCRIPTION_REQUIRED'});
+
+    final error = await createDio()
+        .get('/students/sections')
+        .then<DioException?>((_) => null, onError: (Object error) => error as DioException);
+
+    expect(expiredFlags, [false]);
+    expect(DioErrorMessage.from(error!), DioErrorMessage.subscriptionRequiredMessage);
   });
 
   test('402 is never answered from a cached copy', () async {
