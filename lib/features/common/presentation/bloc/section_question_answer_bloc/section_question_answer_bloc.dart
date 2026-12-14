@@ -169,23 +169,23 @@ class QuestionAnswerBloc extends Bloc<SectionQuestionAnswerEvent, QuestionAnswer
         .where((answer) => answer.trim().isNotEmpty)
         .toList();
     if (blankAnswers.isNotEmpty) {
-      return {'question_id': event.questionId, 'blank_answers': blankAnswers};
+      return {'questionId': event.questionId, 'blankAnswers': blankAnswers};
     }
     if (event.answerIds.isNotEmpty) {
-      return {'question_id': event.questionId, 'selected_answer_id': event.answerIds.first};
+      return {'questionId': event.questionId, 'selectedAnswerId': event.answerIds.first};
     }
     if (event.answerId != null && event.answerId!.isNotEmpty) {
-      return {'question_id': event.questionId, 'selected_answer_id': event.answerId};
+      return {'questionId': event.questionId, 'selectedAnswerId': event.answerId};
     }
-    final payload = <String, dynamic>{'question_id': event.questionId};
+    final payload = <String, dynamic>{'questionId': event.questionId};
     if (event.userInputText != null && event.userInputText!.trim().isNotEmpty) {
-      payload['answer_text'] = event.userInputText!.trim();
+      payload['answerText'] = event.userInputText!.trim();
     }
     if (event.userAudioId != null && event.userAudioId!.trim().isNotEmpty) {
-      payload['audio_file_id'] = event.userAudioId!.trim();
+      payload['audioFileId'] = event.userAudioId!.trim();
     }
     if (event.userFileId != null && event.userFileId!.trim().isNotEmpty) {
-      payload['user_file_id'] = event.userFileId!.trim();
+      payload['userFileId'] = event.userFileId!.trim();
     }
     return payload;
   }
@@ -196,28 +196,28 @@ class QuestionAnswerBloc extends Bloc<SectionQuestionAnswerEvent, QuestionAnswer
         .map((item) => {'position': item.position, 'answer': item.answer ?? ''})
         .toList();
     if (blankAnswers.isNotEmpty) {
-      answers.add({'questionId': event.questionId, 'blank_answers': blankAnswers});
+      answers.add({'questionId': event.questionId, 'blankAnswers': blankAnswers});
       return answers;
     }
     if (event.answerIds.isNotEmpty) {
       for (final answerId in event.answerIds) {
-        answers.add({'questionId': event.questionId, 'answer_id': answerId});
+        answers.add({'questionId': event.questionId, 'answerId': answerId});
       }
       return answers;
     }
     if (event.answerId != null && event.answerId!.isNotEmpty) {
-      answers.add({'questionId': event.questionId, 'answer_id': event.answerId});
+      answers.add({'questionId': event.questionId, 'answerId': event.answerId});
       return answers;
     }
     final payload = <String, dynamic>{'questionId': event.questionId};
     if (event.userInputText != null && event.userInputText!.trim().isNotEmpty) {
-      payload['user_input_text'] = event.userInputText!.trim();
+      payload['userInputText'] = event.userInputText!.trim();
     }
     if (event.userAudioId != null && event.userAudioId!.trim().isNotEmpty) {
-      payload['user_audio_id'] = event.userAudioId!.trim();
+      payload['userAudioId'] = event.userAudioId!.trim();
     }
     if (event.userFileId != null && event.userFileId!.trim().isNotEmpty) {
-      payload['user_file_id'] = event.userFileId!.trim();
+      payload['userFileId'] = event.userFileId!.trim();
     }
     answers.add(payload);
     return answers;
@@ -229,7 +229,7 @@ class QuestionAnswerBloc extends Bloc<SectionQuestionAnswerEvent, QuestionAnswer
         .map((item) => {'position': item.position, 'answer': item.answer ?? ''})
         .toList();
     if (blankAnswers.isNotEmpty) {
-      answers.add({'questionId': event.questionId, 'blank_answers': blankAnswers});
+      answers.add({'questionId': event.questionId, 'blankAnswers': blankAnswers});
       return answers;
     }
     if (event.answerIds.isNotEmpty) {
@@ -244,13 +244,13 @@ class QuestionAnswerBloc extends Bloc<SectionQuestionAnswerEvent, QuestionAnswer
     }
     final payload = <String, dynamic>{'questionId': event.questionId};
     if (event.userInputText != null && event.userInputText!.trim().isNotEmpty) {
-      payload['answer_text'] = event.userInputText!.trim();
+      payload['answerText'] = event.userInputText!.trim();
     }
     if (event.userAudioId != null && event.userAudioId!.trim().isNotEmpty) {
-      payload['user_audio_id'] = event.userAudioId!.trim();
+      payload['userAudioId'] = event.userAudioId!.trim();
     }
     if (event.userFileId != null && event.userFileId!.trim().isNotEmpty) {
-      payload['user_file_id'] = event.userFileId!.trim();
+      payload['userFileId'] = event.userFileId!.trim();
     }
     answers.add(payload);
     return answers;

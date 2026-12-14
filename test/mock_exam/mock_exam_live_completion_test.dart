@@ -145,7 +145,7 @@ Map<String, dynamic>? answerPayload(SectionQuestionModel question, SectionType s
   final availableAnswers = answers.where((answer) => answer.id.isNotEmpty);
   final firstAnswer = availableAnswers.isEmpty ? null : availableAnswers.first;
   if (firstAnswer != null) {
-    return {'question_id': question.id, 'selected_answer_id': firstAnswer.id};
+    return {'questionId': question.id, 'selectedAnswerId': firstAnswer.id};
   }
 
   final blankCount = question.blankAnswers.isNotEmpty
@@ -154,18 +154,18 @@ Map<String, dynamic>? answerPayload(SectionQuestionModel question, SectionType s
           ? question.numberOfBlanks
           : 0;
   if (blankCount > 0) {
-    return {'question_id': question.id, 'blank_answers': List.filled(blankCount, 'test')};
+    return {'questionId': question.id, 'blankAnswers': List.filled(blankCount, 'test')};
   }
 
   final questionType = question.questionType.toLowerCase();
   if (sectionType == SectionType.speaking || questionType.contains('speaking')) {
-    return {'question_id': question.id, 'audio_file_id': 'test-audio-file-id'};
+    return {'questionId': question.id, 'audioFileId': 'test-audio-file-id'};
   }
   if (sectionType == SectionType.writing || questionType.contains('writing')) {
     return {
-      'question_id': question.id,
-      'answer_text': 'This is an automated mock exam test answer used to verify the student flow.'
+      'questionId': question.id,
+      'answerText': 'This is an automated mock exam test answer used to verify the student flow.'
     };
   }
-  return {'question_id': question.id, 'answer_text': 'test'};
+  return {'questionId': question.id, 'answerText': 'test'};
 }

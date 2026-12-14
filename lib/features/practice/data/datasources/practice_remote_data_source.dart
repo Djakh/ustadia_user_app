@@ -111,9 +111,9 @@ class PracticeRemoteDataSource {
       'text': text,
       'wpm': wpm,
       'accuracy': accuracy,
-      'correct_chars': correctChars,
-      'total_chars': totalChars,
-      'time_taken_seconds': timeTakenSeconds,
+      'correctChars': correctChars,
+      'totalChars': totalChars,
+      'timeTakenSeconds': timeTakenSeconds,
     });
     final data = response.data is Map<String, dynamic>
         ? response.data as Map<String, dynamic>
