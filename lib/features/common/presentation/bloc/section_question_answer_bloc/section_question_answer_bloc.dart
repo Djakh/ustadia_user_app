@@ -185,7 +185,7 @@ class QuestionAnswerBloc extends Bloc<SectionQuestionAnswerEvent, QuestionAnswer
       payload['audioFileId'] = event.userAudioId!.trim();
     }
     if (event.userFileId != null && event.userFileId!.trim().isNotEmpty) {
-      payload['userFileId'] = event.userFileId!.trim();
+      payload['fileId'] = event.userFileId!.trim();
     }
     return payload;
   }
@@ -247,10 +247,10 @@ class QuestionAnswerBloc extends Bloc<SectionQuestionAnswerEvent, QuestionAnswer
       payload['answerText'] = event.userInputText!.trim();
     }
     if (event.userAudioId != null && event.userAudioId!.trim().isNotEmpty) {
-      payload['userAudioId'] = event.userAudioId!.trim();
+      payload['audioFileId'] = event.userAudioId!.trim();
     }
     if (event.userFileId != null && event.userFileId!.trim().isNotEmpty) {
-      payload['userFileId'] = event.userFileId!.trim();
+      payload['fileId'] = event.userFileId!.trim();
     }
     answers.add(payload);
     return answers;
