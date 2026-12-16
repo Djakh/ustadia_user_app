@@ -56,12 +56,14 @@ import 'package:ustadia_user_app/features/notifications/presentation/bloc/notifi
 import 'package:ustadia_user_app/features/practice/data/datasources/practice_remote_data_source.dart';
 import 'package:ustadia_user_app/features/practice/data/datasources/word_rain_remote_data_source.dart';
 import 'package:ustadia_user_app/features/practice/data/datasources/word_rain_words_source.dart';
-import 'package:ustadia_user_app/features/practice/data/datasources/writing_mock_remote_data_source.dart';
-import 'package:ustadia_user_app/features/practice/data/models/writing_mock_models.dart';
+import 'package:ustadia_user_app/features/practice/data/datasources/ielts_mock_remote_data_source.dart';
+import 'package:ustadia_user_app/features/practice/data/models/ielts_mock_models.dart';
+import 'package:ustadia_user_app/features/practice/data/services/speaking_mock_audio.dart';
 import 'package:ustadia_user_app/features/practice/data/services/word_rain_sync.dart';
-import 'package:ustadia_user_app/features/practice/presentation/cubit/writing_mock/writing_mock_result_cubit.dart';
+import 'package:ustadia_user_app/features/practice/presentation/cubit/ielts_mock/ielts_mock_result_cubit.dart';
+import 'package:ustadia_user_app/features/practice/presentation/cubit/speaking_mock/speaking_mock_task_cubit.dart';
 import 'package:ustadia_user_app/features/practice/presentation/cubit/writing_mock/writing_mock_task_cubit.dart';
-import 'package:ustadia_user_app/features/practice/presentation/cubit/writing_mock/writing_mock_tests_cubit.dart';
+import 'package:ustadia_user_app/features/practice/presentation/cubit/ielts_mock/ielts_mock_tests_cubit.dart';
 import 'package:ustadia_user_app/features/practice/presentation/bloc/monkey_type_practices_bloc/monkey_type_practices_bloc.dart';
 import 'package:ustadia_user_app/features/practice/presentation/bloc/monkey_type_session_bloc/monkey_type_session_bloc.dart';
 import 'package:ustadia_user_app/features/practice/presentation/bloc/practice_flashcard_sets_bloc/practice_flashcard_sets_bloc.dart';
@@ -191,14 +193,19 @@ Future<void> initDependencies() async {
   sl.registerFactory(
       () => MonkeyTypeSessionBloc(practiceRemoteDataSource: sl(), profileStatisticsStore: sl()));
 
-  // Features - Writing mock (IELTS Writing of the system practice)
-  sl.registerLazySingleton<WritingMockRemoteDataSource>(
-      () => WritingMockRemoteDataSource(dio: sl<AuthRemoteDataSource>().dio));
-  sl.registerFactory(() => WritingMockTestsCubit(remote: sl()));
-  sl.registerFactoryParam<WritingMockTaskCubit, WritingMockTaskRef, void>(
+  // Features - Writing mock and Speaking mock (IELTS system practice)
+  sl.registerLazySingleton<IeltsMockRemoteDataSource>(
+      () => IeltsMockRemoteDataSource(dio: sl<AuthRemoteDataSource>().dio));
+  sl.registerFactoryParam<IeltsMockTestsCubit, IeltsMockPart, void>(
+      (part, _) => IeltsMockTestsCubit(remote: sl(), part: part));
+  sl.registerFactory<SpeakingMockExaminer>(() => DeviceSpeakingMockExaminer());
+  sl.registerFactory<SpeakingMockRecorder>(() => DeviceSpeakingMockRecorder());
+  sl.registerFactoryParam<SpeakingMockTaskCubit, IeltsMockTaskRef, void>((ref, _) =>
+      SpeakingMockTaskCubit(remote: sl(), examiner: sl(), recorder: sl(), ref: ref));
+  sl.registerFactoryParam<WritingMockTaskCubit, IeltsMockTaskRef, void>(
       (ref, _) => WritingMockTaskCubit(remote: sl(), ref: ref));
-  sl.registerFactoryParam<WritingMockResultCubit, WritingMockSubmission, void>(
-      (submission, _) => WritingMockResultCubit(remote: sl(), submission: submission));
+  sl.registerFactoryParam<IeltsMockResultCubit, IeltsMockSubmission, void>(
+      (submission, _) => IeltsMockResultCubit(remote: sl(), submission: submission));
 
   // Features - Word Rain (offline game; words come from the shipped word bank)
   sl.registerLazySingleton<WordRainWordsSource>(() => WordRainWordsSource(

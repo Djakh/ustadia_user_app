@@ -52,6 +52,11 @@ class PracticePageState extends State<PracticePage> {
             image: AppImages.writingAssesment,
             route: writingMockRoute),
         ActivityModel(
+            title: 'Speaking mock'.tr(),
+            description: 'Answer the IELTS examiner, get a band score'.tr(),
+            image: AppImages.learnMicrophone,
+            route: speakingMockRoute),
+        ActivityModel(
             title: 'Listen & Tap'.tr(),
             description: 'Train your ear with audio'.tr(),
             image: AppImages.listenTap,

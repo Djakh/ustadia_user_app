@@ -8,31 +8,35 @@ import 'package:ustadia_user_app/core/widgets/boxes/primary_box.dart';
 import 'package:ustadia_user_app/core/widgets/buttons/button.dart';
 import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
 import 'package:ustadia_user_app/core/widgets/loading/primary_circular_progress_indicator.dart';
-import 'package:ustadia_user_app/features/practice/data/models/writing_mock_models.dart';
-import 'package:ustadia_user_app/features/practice/presentation/cubit/writing_mock/writing_mock_result_cubit.dart';
+import 'package:ustadia_user_app/features/practice/data/models/ielts_mock_models.dart';
+import 'package:ustadia_user_app/features/practice/presentation/cubit/ielts_mock/ielts_mock_result_cubit.dart';
 import 'package:ustadia_user_app/injection_container.dart';
 
 /// Band, criteria and feedback of one answer; waits while it is being checked.
-class WritingMockResultPage extends StatefulWidget {
-  final WritingMockSubmission submission;
+class IeltsMockResultPage extends StatefulWidget {
+  final IeltsMockPart part;
+  final IeltsMockSubmission submission;
 
-  const WritingMockResultPage({super.key, required this.submission});
+  const IeltsMockResultPage({super.key, required this.part, required this.submission});
 
   @override
-  State<WritingMockResultPage> createState() => _WritingMockResultPageState();
+  State<IeltsMockResultPage> createState() => _IeltsMockResultPageState();
 }
 
-class _WritingMockResultPageState extends State<WritingMockResultPage> {
-  late final WritingMockResultCubit cubit = sl<WritingMockResultCubit>(param1: widget.submission);
+class _IeltsMockResultPageState extends State<IeltsMockResultPage> {
+  late final IeltsMockResultCubit cubit = sl<IeltsMockResultCubit>(param1: widget.submission);
 
   /// In exam order, under their official names so students can look them up.
   static const criteriaNames = {
+    'fluencyCoherence': 'Fluency & Coherence',
     'taskAchievement': 'Task Achievement',
     'taskResponse': 'Task Response',
     'coherenceCohesion': 'Coherence & Cohesion',
     'lexicalResource': 'Lexical Resource',
     'grammaticalRangeAccuracy': 'Grammatical Range & Accuracy',
   };
+
+  bool get isSpeaking => widget.part == IeltsMockPart.speaking;
 
   @override
   void dispose() {
@@ -47,7 +51,7 @@ class _WritingMockResultPageState extends State<WritingMockResultPage> {
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         const PrimaryLoadingIndicator(),
         const SizedBox(height: 24),
-        Text('Checking your writing...'.tr(),
+        Text((isSpeaking ? 'Checking your answers...' : 'Checking your writing...').tr(),
             textAlign: TextAlign.center, style: Style.body2w6(context)),
         const SizedBox(height: 8),
         Text(
@@ -57,14 +61,17 @@ class _WritingMockResultPageState extends State<WritingMockResultPage> {
             style: Style.small3w4(context, color: TextColorRole.greyColor))
       ]));
 
-  Widget notChecked(BuildContext context, WritingMockResultState state) => Padding(
+  Widget notChecked(BuildContext context, IeltsMockResultState state) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         const Icon(Icons.error_outline, size: 48, color: AppColors.warning),
         const SizedBox(height: 16),
         Text(
             state.submission.isFailed
-                ? 'Your writing could not be checked'.tr()
+                ? (isSpeaking
+                        ? 'Your answers could not be checked'
+                        : 'Your writing could not be checked')
+                    .tr()
                 : 'This is taking longer than usual'.tr(),
             textAlign: TextAlign.center,
             style: Style.body2w6(context)),
@@ -82,7 +89,7 @@ class _WritingMockResultPageState extends State<WritingMockResultPage> {
         Button.primary(onTap: cubit.retry, isLoading: state.isRetrying, text: 'Check again'.tr())
       ]));
 
-  Widget bandCard(BuildContext context, WritingMockSubmission submission) {
+  Widget bandCard(BuildContext context, IeltsMockSubmission submission) {
     final grey = Style.small3w4(context, color: TextColorRole.greyColor);
     return PrimaryBox(
         isTappable: false,
@@ -93,7 +100,11 @@ class _WritingMockResultPageState extends State<WritingMockResultPage> {
               style: Style.headline9w7(context, color: TextColorRole.primaryColor)),
           Text('{count} words'.tr(namedArgs: {'count': '${submission.wordCount}'}), style: grey),
           const SizedBox(height: 8),
-          Text('Scored by AI. The real exam result may differ.'.tr(),
+          Text(
+              (isSpeaking
+                      ? 'Scored by AI without pronunciation. The real exam result may differ.'
+                      : 'Scored by AI. The real exam result may differ.')
+                  .tr(),
               textAlign: TextAlign.center,
               style: Style.small2w4(context, color: TextColorRole.greyColor))
         ]));
@@ -146,7 +157,19 @@ class _WritingMockResultPageState extends State<WritingMockResultPage> {
               ]))
       ]);
 
-  Widget result(BuildContext context, WritingMockSubmission submission) => Column(children: [
+  /// The examiner's questions stand out from the answers.
+  Widget transcript(BuildContext context, String text) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final line in text.split('\n').where((line) => line.trim().isNotEmpty))
+          Padding(
+              padding: EdgeInsets.only(bottom: line.startsWith('Examiner: ') ? 2 : 12),
+              child: Text(line.replaceFirst(RegExp('^(Examiner|Candidate): '), ''),
+                  style: line.startsWith('Examiner: ')
+                      ? Style.small3w4(context, color: TextColorRole.greyColor)
+                      : Style.small3w4(context)))
+      ]);
+
+  Widget result(BuildContext context, IeltsMockSubmission submission) => Column(children: [
         Expanded(
             child: ListView(padding: const EdgeInsets.symmetric(vertical: 12), children: [
           bandCard(context, submission),
@@ -169,12 +192,16 @@ class _WritingMockResultPageState extends State<WritingMockResultPage> {
             const SizedBox(height: 10),
             section(context, 'What to improve'.tr(),
                 points(context, submission.weaknesses, Icons.trending_up, AppColors.orange09))
+          ],
+          if (isSpeaking && submission.responseText.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            section(context, 'What you said'.tr(), transcript(context, submission.responseText))
           ]
         ])),
         Button.primary(onTap: () => context.pop(), text: 'Back to the task'.tr())
       ]);
 
-  Widget content(BuildContext context, WritingMockResultState state) {
+  Widget content(BuildContext context, IeltsMockResultState state) {
     if (state.submission.isEvaluated) return result(context, state.submission);
     if (state.submission.isFailed || state.isSlow) return notChecked(context, state);
     return waiting(context);
@@ -185,6 +212,6 @@ class _WritingMockResultPageState extends State<WritingMockResultPage> {
       backgroundColor: context.cs.surface,
       body: PrimaryBackground(
           title: 'Result'.tr(),
-          child: BlocBuilder<WritingMockResultCubit, WritingMockResultState>(
+          child: BlocBuilder<IeltsMockResultCubit, IeltsMockResultState>(
               bloc: cubit, builder: content)));
 }

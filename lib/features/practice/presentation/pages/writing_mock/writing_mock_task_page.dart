@@ -10,16 +10,18 @@ import 'package:ustadia_user_app/core/widgets/connection/reload_conntection_butt
 import 'package:ustadia_user_app/core/widgets/inputs/input_field.dart';
 import 'package:ustadia_user_app/core/widgets/loading/primary_circular_progress_indicator.dart';
 import 'package:ustadia_user_app/features/common/presentation/widgets/components/section_timer_badge.dart';
+import 'package:ustadia_user_app/features/practice/data/models/ielts_mock_models.dart';
 import 'package:ustadia_user_app/features/practice/data/models/writing_mock_models.dart';
 import 'package:ustadia_user_app/features/practice/presentation/cubit/writing_mock/writing_mock_task_cubit.dart';
 import 'package:ustadia_user_app/features/practice/presentation/widgets/writing_mock/writing_mock_prompt_card.dart';
-import 'package:ustadia_user_app/features/practice/presentation/widgets/writing_mock/writing_mock_submission_tile.dart';
+import 'package:ustadia_user_app/features/practice/presentation/widgets/ielts_mock/ielts_mock_quota_note.dart';
+import 'package:ustadia_user_app/features/practice/presentation/widgets/ielts_mock/ielts_mock_submission_list.dart';
 import 'package:ustadia_user_app/injection_container.dart';
 import 'package:ustadia_user_app/router.dart';
 
 /// Question, editor with a word count and a clock, earlier answers below.
 class WritingMockTaskPage extends StatefulWidget {
-  final WritingMockTaskRef taskRef;
+  final IeltsMockTaskRef taskRef;
 
   const WritingMockTaskPage({super.key, required this.taskRef});
 
@@ -92,7 +94,7 @@ class _WritingMockTaskPageState extends State<WritingMockTaskPage> with WidgetsB
     if (submission != null && mounted) await openResult(submission);
   }
 
-  Future<void> openResult(WritingMockSubmission submission) async {
+  Future<void> openResult(IeltsMockSubmission submission) async {
     pageFocus.requestFocus();
     await context.push(writingMockResultRoute, extra: submission);
     if (mounted) await cubit.refresh();
@@ -132,31 +134,13 @@ class _WritingMockTaskPageState extends State<WritingMockTaskPage> with WidgetsB
         wordCount(context, state.task!.minWords)
       ]));
 
-  Widget quotaNote(BuildContext context, WritingMockQuota quota) {
-    final again = quota.availableAgainAt;
-    final text = !quota.isAvailable && again != null
-        ? 'All checks are used. The next one opens at {time}.'
-            .tr(namedArgs: {'time': DateFormat('HH:mm').format(again)})
-        : 'Checks left now: {count}'.tr(namedArgs: {'count': '${quota.left}'});
-    return Text(text,
-        textAlign: TextAlign.center,
-        style: Style.small2w4(context, color: TextColorRole.greyColor));
-  }
-
-  Widget submissions(BuildContext context, List<WritingMockSubmission> items) =>
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SizedBox(height: 20),
-        Text('My results'.tr(), style: Style.bodyw6(context)),
-        for (final submission in items) ...[
-          const SizedBox(height: 10),
-          WritingMockSubmissionTile(submission: submission, onTap: () => openResult(submission))
-        ]
-      ]);
-
   Widget submitBar(BuildContext context, WritingMockTaskState state) => Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        if (state.quota.limit > 0) ...[quotaNote(context, state.quota), const SizedBox(height: 8)],
+        if (state.quota.limit > 0) ...[
+          IeltsMockQuotaNote(quota: state.quota),
+          const SizedBox(height: 8)
+        ],
         ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller,
             builder: (context, value, _) => Button.primary(
@@ -184,7 +168,8 @@ class _WritingMockTaskPageState extends State<WritingMockTaskPage> with WidgetsB
               maxLines: 12,
               inputBorderRadius: Style.border20,
               hint: 'Write your answer in English...'.tr()),
-          if (state.submissions.isNotEmpty) submissions(context, state.submissions),
+          if (state.submissions.isNotEmpty)
+            IeltsMockSubmissionList(submissions: state.submissions, onOpen: openResult),
           const SizedBox(height: 16)
         ]))),
         if (!isTyping) submitBar(context, state)

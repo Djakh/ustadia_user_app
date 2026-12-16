@@ -3,10 +3,10 @@ import 'package:ustadia_user_app/assets/themes/app_colors.dart';
 import 'package:ustadia_user_app/assets/themes/style.dart';
 
 /// "6.5" on green.
-class WritingMockBandBadge extends StatelessWidget {
+class IeltsMockBandBadge extends StatelessWidget {
   final double band;
 
-  const WritingMockBandBadge({super.key, required this.band});
+  const IeltsMockBandBadge({super.key, required this.band});
 
   @override
   Widget build(BuildContext context) => Container(

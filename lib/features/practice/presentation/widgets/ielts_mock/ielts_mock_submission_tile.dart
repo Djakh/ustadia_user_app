@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:ustadia_user_app/assets/themes/app_colors.dart';
 import 'package:ustadia_user_app/assets/themes/style.dart';
 import 'package:ustadia_user_app/core/widgets/boxes/primary_box.dart';
-import 'package:ustadia_user_app/features/practice/data/models/writing_mock_models.dart';
-import 'package:ustadia_user_app/features/practice/presentation/widgets/writing_mock/writing_mock_band_badge.dart';
+import 'package:ustadia_user_app/features/practice/data/models/ielts_mock_models.dart';
+import 'package:ustadia_user_app/features/practice/presentation/widgets/ielts_mock/ielts_mock_band_badge.dart';
 
 /// One earlier answer: attempt number, words, date and its band.
-class WritingMockSubmissionTile extends StatelessWidget {
-  final WritingMockSubmission submission;
+class IeltsMockSubmissionTile extends StatelessWidget {
+  final IeltsMockSubmission submission;
   final VoidCallback onTap;
 
-  const WritingMockSubmissionTile({super.key, required this.submission, required this.onTap});
+  const IeltsMockSubmissionTile({super.key, required this.submission, required this.onTap});
 
   String get details => [
         '{count} words'.tr(namedArgs: {'count': '${submission.wordCount}'}),
@@ -19,11 +19,10 @@ class WritingMockSubmissionTile extends StatelessWidget {
       ].join(' · ');
 
   Widget trailing(BuildContext context) => switch (submission.status) {
-        WritingMockSubmissionStatus.evaluated =>
-          WritingMockBandBadge(band: submission.bandScore ?? 0),
-        WritingMockSubmissionStatus.pending =>
+        IeltsMockSubmissionStatus.evaluated => IeltsMockBandBadge(band: submission.bandScore ?? 0),
+        IeltsMockSubmissionStatus.pending =>
           Text('Checking...'.tr(), style: Style.small3w4(context, color: TextColorRole.greyColor)),
-        WritingMockSubmissionStatus.failed =>
+        IeltsMockSubmissionStatus.failed =>
           Text('Not checked'.tr(), style: Style.small3w4(context).copyWith(color: AppColors.error))
       };
 
