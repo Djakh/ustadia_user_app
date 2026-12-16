@@ -117,9 +117,12 @@ class _WritingMockTaskPageState extends State<WritingMockTaskPage> with WidgetsB
       valueListenable: controller,
       builder: (context, value, _) {
         final words = countWritingWords(value.text);
-        return Text('{count} / {min} words'.tr(namedArgs: {'count': '$words', 'min': '$minWords'}),
-            style: Style.small3w5(context,
-                color: words >= minWords ? TextColorRole.primaryColor : null));
+        final isTooLong = words > WritingMockTaskCubit.maxWordsToSubmit;
+        final goal = isTooLong ? WritingMockTaskCubit.maxWordsToSubmit : minWords;
+        final style =
+            Style.small3w5(context, color: words >= minWords ? TextColorRole.primaryColor : null);
+        return Text('{count} / {min} words'.tr(namedArgs: {'count': '$words', 'min': '$goal'}),
+            style: isTooLong ? style.copyWith(color: AppColors.error) : style);
       });
 
   Widget statusRow(BuildContext context, WritingMockTaskState state) => Padding(
@@ -130,8 +133,16 @@ class _WritingMockTaskPageState extends State<WritingMockTaskPage> with WidgetsB
             timeRemainingSeconds: state.remainingSeconds,
             onExpired: () => showMessage('Time is up. You can still finish and submit.'.tr())),
         const SizedBox(width: 12),
-        Expanded(child: draftStatus(context, state.draftStatus)),
-        wordCount(context, state.task!.minWords)
+        // Two lines on narrow phones and with large text.
+        Expanded(
+            child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                children: [
+              draftStatus(context, state.draftStatus),
+              wordCount(context, state.task!.minWords)
+            ]))
       ]));
 
   Widget submitBar(BuildContext context, WritingMockTaskState state) => Padding(
@@ -143,12 +154,27 @@ class _WritingMockTaskPageState extends State<WritingMockTaskPage> with WidgetsB
         ],
         ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller,
-            builder: (context, value, _) => Button.primary(
-                onTap: submit,
-                isLoading: state.isSubmitting,
-                isAvialable: state.quota.isAvailable &&
-                    countWritingWords(value.text) >= WritingMockTaskCubit.minWordsToSubmit,
-                text: 'Submit for checking'.tr()))
+            builder: (context, value, _) {
+              final words = countWritingWords(value.text);
+              final isTooLong = words > WritingMockTaskCubit.maxWordsToSubmit;
+              return Column(mainAxisSize: MainAxisSize.min, children: [
+                if (isTooLong) ...[
+                  Text(
+                      'Your answer is too long. Shorten it to {max} words.'
+                          .tr(namedArgs: {'max': '${WritingMockTaskCubit.maxWordsToSubmit}'}),
+                      textAlign: TextAlign.center,
+                      style: Style.small3w4(context).copyWith(color: AppColors.error)),
+                  const SizedBox(height: 8)
+                ],
+                Button.primary(
+                    onTap: submit,
+                    isLoading: state.isSubmitting,
+                    isAvialable: state.quota.isAvailable &&
+                        words >= WritingMockTaskCubit.minWordsToSubmit &&
+                        !isTooLong,
+                    text: 'Submit for checking'.tr())
+              ]);
+            })
       ]));
 
   Widget taskView(BuildContext context, WritingMockTaskState state, {required bool isTyping}) =>
