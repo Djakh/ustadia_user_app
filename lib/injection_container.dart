@@ -56,7 +56,12 @@ import 'package:ustadia_user_app/features/notifications/presentation/bloc/notifi
 import 'package:ustadia_user_app/features/practice/data/datasources/practice_remote_data_source.dart';
 import 'package:ustadia_user_app/features/practice/data/datasources/word_rain_remote_data_source.dart';
 import 'package:ustadia_user_app/features/practice/data/datasources/word_rain_words_source.dart';
+import 'package:ustadia_user_app/features/practice/data/datasources/writing_mock_remote_data_source.dart';
+import 'package:ustadia_user_app/features/practice/data/models/writing_mock_models.dart';
 import 'package:ustadia_user_app/features/practice/data/services/word_rain_sync.dart';
+import 'package:ustadia_user_app/features/practice/presentation/cubit/writing_mock/writing_mock_result_cubit.dart';
+import 'package:ustadia_user_app/features/practice/presentation/cubit/writing_mock/writing_mock_task_cubit.dart';
+import 'package:ustadia_user_app/features/practice/presentation/cubit/writing_mock/writing_mock_tests_cubit.dart';
 import 'package:ustadia_user_app/features/practice/presentation/bloc/monkey_type_practices_bloc/monkey_type_practices_bloc.dart';
 import 'package:ustadia_user_app/features/practice/presentation/bloc/monkey_type_session_bloc/monkey_type_session_bloc.dart';
 import 'package:ustadia_user_app/features/practice/presentation/bloc/practice_flashcard_sets_bloc/practice_flashcard_sets_bloc.dart';
@@ -185,6 +190,15 @@ Future<void> initDependencies() async {
   sl.registerFactory(() => MonkeyTypePracticesBloc(practiceRemoteDataSource: sl()));
   sl.registerFactory(
       () => MonkeyTypeSessionBloc(practiceRemoteDataSource: sl(), profileStatisticsStore: sl()));
+
+  // Features - Writing mock (IELTS Writing of the system practice)
+  sl.registerLazySingleton<WritingMockRemoteDataSource>(
+      () => WritingMockRemoteDataSource(dio: sl<AuthRemoteDataSource>().dio));
+  sl.registerFactory(() => WritingMockTestsCubit(remote: sl()));
+  sl.registerFactoryParam<WritingMockTaskCubit, WritingMockTaskRef, void>(
+      (ref, _) => WritingMockTaskCubit(remote: sl(), ref: ref));
+  sl.registerFactoryParam<WritingMockResultCubit, WritingMockSubmission, void>(
+      (submission, _) => WritingMockResultCubit(remote: sl(), submission: submission));
 
   // Features - Word Rain (offline game; words come from the shipped word bank)
   sl.registerLazySingleton<WordRainWordsSource>(() => WordRainWordsSource(

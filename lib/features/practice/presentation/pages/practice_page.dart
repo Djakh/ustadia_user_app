@@ -46,11 +46,11 @@ class PracticePageState extends State<PracticePage> {
             description: 'Put words in order'.tr(),
             image: AppImages.buildTheSentence,
             route: buildSentenceRoute),
-        // ActivityModel(
-        //     title: 'Writing assessment'.tr(),
-        //     description: 'Get AI feedback & score',
-        //     image: AppImages.writingAssesment,
-        //     route: writingAssessmentRoute),
+        ActivityModel(
+            title: 'Writing mock'.tr(),
+            description: 'Write IELTS Task 1 and 2, get a band score'.tr(),
+            image: AppImages.writingAssesment,
+            route: writingMockRoute),
         ActivityModel(
             title: 'Listen & Tap'.tr(),
             description: 'Train your ear with audio'.tr(),
