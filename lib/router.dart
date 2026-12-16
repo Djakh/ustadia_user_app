@@ -66,10 +66,11 @@ import 'package:ustadia_user_app/features/practice/presentation/pages/speed_mix/
 import 'package:ustadia_user_app/features/practice/presentation/pages/word_match/practice_word_match_page.dart';
 import 'package:ustadia_user_app/features/practice/presentation/pages/word_match/practice_word_match_sets_page.dart';
 import 'package:ustadia_user_app/features/practice/presentation/pages/writing_assesment/practice_writing_assessment_page.dart';
-import 'package:ustadia_user_app/features/practice/data/models/writing_mock_models.dart';
-import 'package:ustadia_user_app/features/practice/presentation/pages/writing_mock/writing_mock_result_page.dart';
+import 'package:ustadia_user_app/features/practice/data/models/ielts_mock_models.dart';
+import 'package:ustadia_user_app/features/practice/presentation/pages/speaking_mock/speaking_mock_task_page.dart';
+import 'package:ustadia_user_app/features/practice/presentation/pages/ielts_mock/ielts_mock_result_page.dart';
 import 'package:ustadia_user_app/features/practice/presentation/pages/writing_mock/writing_mock_task_page.dart';
-import 'package:ustadia_user_app/features/practice/presentation/pages/writing_mock/writing_mock_tests_page.dart';
+import 'package:ustadia_user_app/features/practice/presentation/pages/ielts_mock/ielts_mock_tests_page.dart';
 import 'package:ustadia_user_app/features/practice/presentation/widgets/practice_detail_loader.dart';
 import 'package:ustadia_user_app/features/profile/presentation/pages/edit_account_page.dart';
 import 'package:ustadia_user_app/features/profile/presentation/pages/leaderboard_page.dart';
@@ -181,6 +182,11 @@ const writingMockPath = 'writing-mock';
 const writingMockTaskPath = 'task';
 const writingMockResultPath = 'result';
 
+// Speaking mock: tests -> part -> result
+const speakingMockPath = 'speaking-mock';
+const speakingMockTaskPath = 'part';
+const speakingMockResultPath = 'result';
+
 // Profile
 const leaderboardPath = 'leaderboard';
 const notificationsPath = 'notifications';
@@ -218,6 +224,9 @@ const wordRainResultRoute = '$wordRainRoute/$wordRainResultPath';
 const writingMockRoute = '$practiceRoute/$writingMockPath';
 const writingMockTaskRoute = '$writingMockRoute/$writingMockTaskPath';
 const writingMockResultRoute = '$writingMockRoute/$writingMockResultPath';
+const speakingMockRoute = '$practiceRoute/$speakingMockPath';
+const speakingMockTaskRoute = '$speakingMockRoute/$speakingMockTaskPath';
+const speakingMockResultRoute = '$speakingMockRoute/$speakingMockResultPath';
 
 const leaderboardRoute = '$profileRoute/$leaderboardPath';
 const notificationsRoute = '$profileRoute/$notificationsPath';
@@ -698,23 +707,51 @@ final appRouter = GoRouter(
                 GoRoute(
                   path: writingMockPath,
                   parentNavigatorKey: _rootKey,
-                  builder: (_, __) => const WritingMockTestsPage(),
+                  builder: (_, __) => const IeltsMockTestsPage(part: IeltsMockPart.writing),
                   routes: [
                     GoRoute(
                       path: writingMockTaskPath,
                       parentNavigatorKey: _rootKey,
                       redirect: (_, state) =>
-                          state.extra is WritingMockTaskRef ? null : writingMockRoute,
+                          state.extra is IeltsMockTaskRef ? null : writingMockRoute,
                       builder: (_, state) =>
-                          WritingMockTaskPage(taskRef: state.extra as WritingMockTaskRef),
+                          WritingMockTaskPage(taskRef: state.extra as IeltsMockTaskRef),
                     ),
                     GoRoute(
                       path: writingMockResultPath,
                       parentNavigatorKey: _rootKey,
                       redirect: (_, state) =>
-                          state.extra is WritingMockSubmission ? null : writingMockRoute,
+                          state.extra is IeltsMockSubmission ? null : writingMockRoute,
                       builder: (_, state) =>
-                          WritingMockResultPage(submission: state.extra as WritingMockSubmission),
+                          IeltsMockResultPage(
+                          part: IeltsMockPart.writing,
+                          submission: state.extra as IeltsMockSubmission),
+                    ),
+                  ],
+                ),
+
+                /// Speaking mock: tests -> part -> result
+                GoRoute(
+                  path: speakingMockPath,
+                  parentNavigatorKey: _rootKey,
+                  builder: (_, __) => const IeltsMockTestsPage(part: IeltsMockPart.speaking),
+                  routes: [
+                    GoRoute(
+                      path: speakingMockTaskPath,
+                      parentNavigatorKey: _rootKey,
+                      redirect: (_, state) =>
+                          state.extra is IeltsMockTaskRef ? null : speakingMockRoute,
+                      builder: (_, state) =>
+                          SpeakingMockTaskPage(taskRef: state.extra as IeltsMockTaskRef),
+                    ),
+                    GoRoute(
+                      path: speakingMockResultPath,
+                      parentNavigatorKey: _rootKey,
+                      redirect: (_, state) =>
+                          state.extra is IeltsMockSubmission ? null : speakingMockRoute,
+                      builder: (_, state) => IeltsMockResultPage(
+                          part: IeltsMockPart.speaking,
+                          submission: state.extra as IeltsMockSubmission),
                     ),
                   ],
                 ),

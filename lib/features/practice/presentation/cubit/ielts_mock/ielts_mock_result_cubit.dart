@@ -3,18 +3,18 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ustadia_user_app/core/network/dio_error_message.dart';
-import 'package:ustadia_user_app/features/practice/data/datasources/writing_mock_remote_data_source.dart';
-import 'package:ustadia_user_app/features/practice/data/models/writing_mock_models.dart';
+import 'package:ustadia_user_app/features/practice/data/datasources/ielts_mock_remote_data_source.dart';
+import 'package:ustadia_user_app/features/practice/data/models/ielts_mock_models.dart';
 
-class WritingMockResultState extends Equatable {
-  final WritingMockSubmission submission;
+class IeltsMockResultState extends Equatable {
+  final IeltsMockSubmission submission;
 
   /// The feedback did not arrive in time: polling stopped, the student decides.
   final bool isSlow;
   final bool isRetrying;
   final String? errorMessage;
 
-  const WritingMockResultState(
+  const IeltsMockResultState(
       {required this.submission, this.isSlow = false, this.isRetrying = false, this.errorMessage});
 
   @override
@@ -22,16 +22,16 @@ class WritingMockResultState extends Equatable {
 }
 
 /// Waits for the feedback of one submission.
-class WritingMockResultCubit extends Cubit<WritingMockResultState> {
+class IeltsMockResultCubit extends Cubit<IeltsMockResultState> {
   static const pollInterval = Duration(seconds: 3);
   static const maxPolls = 30;
 
-  final WritingMockRemoteDataSource remote;
+  final IeltsMockRemoteDataSource remote;
   Timer? _timer;
   int _polls = 0;
 
-  WritingMockResultCubit({required this.remote, required WritingMockSubmission submission})
-      : super(WritingMockResultState(submission: submission)) {
+  IeltsMockResultCubit({required this.remote, required IeltsMockSubmission submission})
+      : super(IeltsMockResultState(submission: submission)) {
     if (submission.isPending) _startPolling();
   }
 
@@ -55,7 +55,7 @@ class WritingMockResultCubit extends Cubit<WritingMockResultState> {
     }
     if (isClosed) return;
     final isSlow = submission.isPending && _polls >= maxPolls;
-    emit(WritingMockResultState(submission: submission, isSlow: isSlow));
+    emit(IeltsMockResultState(submission: submission, isSlow: isSlow));
     if (submission.isPending && !isSlow) _schedule();
   }
 
@@ -63,16 +63,16 @@ class WritingMockResultCubit extends Cubit<WritingMockResultState> {
   Future<void> retry() async {
     if (state.isRetrying) return;
     _timer?.cancel();
-    emit(WritingMockResultState(
-        submission: state.submission, isSlow: state.isSlow, isRetrying: true));
+    emit(
+        IeltsMockResultState(submission: state.submission, isSlow: state.isSlow, isRetrying: true));
     try {
       final submission = await remote.retrySubmission(state.submission.id);
       if (isClosed) return;
-      emit(WritingMockResultState(submission: submission));
+      emit(IeltsMockResultState(submission: submission));
       if (submission.isPending) _startPolling();
     } catch (error) {
       if (isClosed) return;
-      emit(WritingMockResultState(
+      emit(IeltsMockResultState(
           submission: state.submission,
           isSlow: state.isSlow,
           errorMessage: DioErrorMessage.fromUnknown(error)));

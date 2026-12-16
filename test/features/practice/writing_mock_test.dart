@@ -3,21 +3,26 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ustadia_user_app/features/practice/data/datasources/writing_mock_remote_data_source.dart';
+import 'package:ustadia_user_app/features/practice/data/datasources/ielts_mock_remote_data_source.dart';
+import 'package:ustadia_user_app/features/practice/data/models/ielts_mock_models.dart';
 import 'package:ustadia_user_app/features/practice/data/models/writing_mock_models.dart';
-import 'package:ustadia_user_app/features/practice/presentation/cubit/writing_mock/writing_mock_result_cubit.dart';
+import 'package:ustadia_user_app/features/practice/presentation/cubit/ielts_mock/ielts_mock_result_cubit.dart';
 import 'package:ustadia_user_app/features/practice/presentation/cubit/writing_mock/writing_mock_task_cubit.dart';
-import 'package:ustadia_user_app/features/practice/presentation/cubit/writing_mock/writing_mock_tests_cubit.dart';
-import 'package:ustadia_user_app/features/practice/presentation/pages/writing_mock/writing_mock_result_page.dart';
+import 'package:ustadia_user_app/features/practice/presentation/cubit/ielts_mock/ielts_mock_tests_cubit.dart';
+import 'package:ustadia_user_app/features/practice/presentation/pages/ielts_mock/ielts_mock_result_page.dart';
 import 'package:ustadia_user_app/features/practice/presentation/pages/writing_mock/writing_mock_task_page.dart';
-import 'package:ustadia_user_app/features/practice/presentation/pages/writing_mock/writing_mock_tests_page.dart';
+import 'package:ustadia_user_app/features/practice/presentation/pages/ielts_mock/ielts_mock_tests_page.dart';
 import 'package:ustadia_user_app/injection_container.dart';
 import 'package:ustadia_user_app/router.dart';
 
 const _base = '/students/system-practice/ielts';
 const _task = '$_base/tests/academic/21/1/parts/writing/tasks/2';
-const _ref =
-    WritingMockTaskRef(seriesType: 'academic', seriesCode: '21', testNumber: 1, taskPart: 2);
+const _ref = IeltsMockTaskRef(
+    part: IeltsMockPart.writing,
+    seriesType: 'academic',
+    seriesCode: '21',
+    testNumber: 1,
+    taskPart: 2);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -57,7 +62,7 @@ void main() {
           ]),
           _series([])
         ];
-      final series = await backend.remote.fetchSeries();
+      final series = await backend.remote.fetchSeries(IeltsMockPart.writing);
       expect(series, hasLength(1));
       expect(series.single.tests.single.number, 1);
       expect(series.single.tests.single.taskParts, [1, 2]);
@@ -81,7 +86,7 @@ void main() {
       expect(task.duration, const Duration(minutes: 20));
       expect(task.table!.rows.single, ['UK', '62']);
 
-      final scores = WritingMockScores.fromJson(const {
+      final scores = IeltsMockScores.fromJson(const {
         'scores': {
           'academic-21-1': {
             'detail': {
@@ -89,9 +94,9 @@ void main() {
             }
           }
         }
-      });
+      }, IeltsMockPart.writing);
       expect(scores.taskBand(_ref), 6.5);
-      expect(scores.writingBand(_ref), isNull);
+      expect(scores.moduleBand(_ref), isNull);
     });
   });
 
@@ -164,12 +169,12 @@ void main() {
     expect(backend.submitted.single, _words(260));
     expect(find.text('Checking your writing...'), findsOneWidget);
 
-    await tester.pump(WritingMockResultCubit.pollInterval);
+    await tester.pump(IeltsMockResultCubit.pollInterval);
     await tester.pump();
     expect(find.text('Checking your writing...'), findsOneWidget);
 
     backend.submission = _evaluated;
-    await tester.pump(WritingMockResultCubit.pollInterval);
+    await tester.pump(IeltsMockResultCubit.pollInterval);
     await tester.pumpAndSettle();
     expect(find.text('6.5'), findsWidgets);
     expect(find.text('Task Response'), findsOneWidget);
@@ -233,7 +238,7 @@ void main() {
   testWidgets('failed check can be asked for again', (tester) async {
     final backend = _Backend();
     await _open(tester, backend, writingMockResultRoute,
-        extra: const WritingMockSubmission(id: 's1', status: WritingMockSubmissionStatus.failed));
+        extra: const IeltsMockSubmission(id: 's1', status: IeltsMockSubmissionStatus.failed));
     expect(find.text('Your writing could not be checked'), findsOneWidget);
 
     backend.submission = _evaluated;
@@ -244,9 +249,9 @@ void main() {
 
   testWidgets('gives up waiting after a while instead of spinning forever', (tester) async {
     await _open(tester, _Backend(), writingMockResultRoute,
-        extra: const WritingMockSubmission(id: 's1'));
-    for (var i = 0; i <= WritingMockResultCubit.maxPolls; i++) {
-      await tester.pump(WritingMockResultCubit.pollInterval);
+        extra: const IeltsMockSubmission(id: 's1'));
+    for (var i = 0; i <= IeltsMockResultCubit.maxPolls; i++) {
+      await tester.pump(IeltsMockResultCubit.pollInterval);
     }
     await tester.pump();
     expect(find.text('This is taking longer than usual'), findsOneWidget);
@@ -329,22 +334,25 @@ Future<void> _open(WidgetTester tester, _Backend backend, String location, {Obje
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  sl.registerSingleton<WritingMockRemoteDataSource>(backend.remote);
-  sl.registerFactory(() => WritingMockTestsCubit(remote: sl()));
-  sl.registerFactoryParam<WritingMockTaskCubit, WritingMockTaskRef, void>(
+  sl.registerSingleton<IeltsMockRemoteDataSource>(backend.remote);
+  sl.registerFactoryParam<IeltsMockTestsCubit, IeltsMockPart, void>(
+      (part, _) => IeltsMockTestsCubit(remote: sl(), part: part));
+  sl.registerFactoryParam<WritingMockTaskCubit, IeltsMockTaskRef, void>(
       (ref, _) => WritingMockTaskCubit(remote: sl(), ref: ref));
-  sl.registerFactoryParam<WritingMockResultCubit, WritingMockSubmission, void>(
-      (submission, _) => WritingMockResultCubit(remote: sl(), submission: submission));
+  sl.registerFactoryParam<IeltsMockResultCubit, IeltsMockSubmission, void>(
+      (submission, _) => IeltsMockResultCubit(remote: sl(), submission: submission));
 
   final router = GoRouter(initialLocation: location, initialExtra: extra, routes: [
-    GoRoute(path: writingMockRoute, builder: (_, __) => const WritingMockTestsPage()),
+    GoRoute(
+        path: writingMockRoute,
+        builder: (_, __) => const IeltsMockTestsPage(part: IeltsMockPart.writing)),
     GoRoute(
         path: writingMockTaskRoute,
-        builder: (_, state) => WritingMockTaskPage(taskRef: state.extra as WritingMockTaskRef)),
+        builder: (_, state) => WritingMockTaskPage(taskRef: state.extra as IeltsMockTaskRef)),
     GoRoute(
         path: writingMockResultRoute,
-        builder: (_, state) =>
-            WritingMockResultPage(submission: state.extra as WritingMockSubmission)),
+        builder: (_, state) => IeltsMockResultPage(
+            part: IeltsMockPart.writing, submission: state.extra as IeltsMockSubmission)),
   ]);
   await tester.pumpWidget(MaterialApp.router(routerConfig: router));
   await _pumpRoute(tester);
@@ -377,7 +385,7 @@ class _Backend {
   final List<Map<String, dynamic>> savedDrafts = [];
   final List<String> submitted = [];
 
-  late final remote = WritingMockRemoteDataSource(
+  late final remote = IeltsMockRemoteDataSource(
       dio: Dio()
         ..interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
           final call = '${options.method} ${options.path}';

@@ -5,7 +5,8 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ustadia_user_app/core/enums/status.dart';
 import 'package:ustadia_user_app/core/network/dio_error_message.dart';
-import 'package:ustadia_user_app/features/practice/data/datasources/writing_mock_remote_data_source.dart';
+import 'package:ustadia_user_app/features/practice/data/datasources/ielts_mock_remote_data_source.dart';
+import 'package:ustadia_user_app/features/practice/data/models/ielts_mock_models.dart';
 import 'package:ustadia_user_app/features/practice/data/models/writing_mock_models.dart';
 
 enum WritingMockDraftStatus { none, saving, saved, failed }
@@ -17,8 +18,8 @@ class WritingMockTaskState extends Equatable {
 
   /// Draft to put into the editor when the task opens.
   final String initialText;
-  final List<WritingMockSubmission> submissions;
-  final WritingMockQuota quota;
+  final List<IeltsMockSubmission> submissions;
+  final IeltsMockQuota quota;
   final WritingMockDraftStatus draftStatus;
   final bool isSubmitting;
 
@@ -34,7 +35,7 @@ class WritingMockTaskState extends Equatable {
       this.task,
       this.initialText = '',
       this.submissions = const [],
-      this.quota = const WritingMockQuota(),
+      this.quota = const IeltsMockQuota(),
       this.draftStatus = WritingMockDraftStatus.none,
       this.isSubmitting = false,
       this.remainingSeconds = 0,
@@ -45,8 +46,8 @@ class WritingMockTaskState extends Equatable {
           String? errorMessage,
           WritingMockTask? task,
           String? initialText,
-          List<WritingMockSubmission>? submissions,
-          WritingMockQuota? quota,
+          List<IeltsMockSubmission>? submissions,
+          IeltsMockQuota? quota,
           WritingMockDraftStatus? draftStatus,
           bool? isSubmitting,
           int? remainingSeconds,
@@ -86,8 +87,8 @@ class WritingMockTaskCubit extends Cubit<WritingMockTaskState> {
   /// The backend keeps shorter answers as drafts.
   static const minWordsToSubmit = 10;
 
-  final WritingMockRemoteDataSource remote;
-  final WritingMockTaskRef ref;
+  final IeltsMockRemoteDataSource remote;
+  final IeltsMockTaskRef ref;
 
   Timer? _saveTimer;
 
@@ -106,10 +107,10 @@ class WritingMockTaskCubit extends Cubit<WritingMockTaskState> {
     emit(state.copyWith(status: Status.loading));
     try {
       final results = await Future.wait<Object>([
-        remote.fetchTask(ref),
+        remote.fetchWritingTask(ref),
         remote.fetchDraft(ref),
         remote.fetchSubmissions(ref),
-        remote.fetchQuota(),
+        remote.fetchQuota(ref.part),
       ]);
       if (isClosed) return;
       final task = results[0] as WritingMockTask;
@@ -120,8 +121,8 @@ class WritingMockTaskCubit extends Cubit<WritingMockTaskState> {
           status: Status.success,
           task: task,
           initialText: draft.text,
-          submissions: results[2] as List<WritingMockSubmission>,
-          quota: results[3] as WritingMockQuota,
+          submissions: results[2] as List<IeltsMockSubmission>,
+          quota: results[3] as IeltsMockQuota,
           remainingSeconds: _remaining(task)));
     } catch (error) {
       if (isClosed) return;
@@ -172,7 +173,7 @@ class WritingMockTaskCubit extends Cubit<WritingMockTaskState> {
   }
 
   /// Sends the answer; null when it was not accepted (see `errorMessage`).
-  Future<WritingMockSubmission?> submit(String text) async {
+  Future<IeltsMockSubmission?> submit(String text) async {
     if (state.isSubmitting) return null;
     emit(state.copyWith(isSubmitting: true));
     // The submission stores the text itself: a late draft must not follow it.
@@ -181,7 +182,7 @@ class WritingMockTaskCubit extends Cubit<WritingMockTaskState> {
     await _saving;
     _unsavedText = null;
     try {
-      final submission = await remote.submit(ref, text);
+      final submission = await remote.submit(ref, text: text);
       _startClock(spent: 0);
       if (isClosed) return submission;
       emit(state.copyWith(
@@ -207,7 +208,8 @@ class WritingMockTaskCubit extends Cubit<WritingMockTaskState> {
   /// Fresh feedback and quota, e.g. after the result page.
   Future<void> refresh() async {
     try {
-      final (submissions, quota) = await (remote.fetchSubmissions(ref), remote.fetchQuota()).wait;
+      final (submissions, quota) =
+          await (remote.fetchSubmissions(ref), remote.fetchQuota(ref.part)).wait;
       if (!isClosed) emit(state.copyWith(submissions: submissions, quota: quota));
     } catch (_) {
       // What is on screen stays.

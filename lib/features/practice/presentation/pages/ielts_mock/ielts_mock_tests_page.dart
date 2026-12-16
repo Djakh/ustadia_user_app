@@ -7,22 +7,27 @@ import 'package:ustadia_user_app/core/widgets/boxes/primary_box.dart';
 import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
 import 'package:ustadia_user_app/core/widgets/connection/reload_conntection_button.dart';
 import 'package:ustadia_user_app/core/widgets/loading/shimmer_list.dart';
-import 'package:ustadia_user_app/features/practice/data/models/writing_mock_models.dart';
-import 'package:ustadia_user_app/features/practice/presentation/cubit/writing_mock/writing_mock_tests_cubit.dart';
-import 'package:ustadia_user_app/features/practice/presentation/widgets/writing_mock/writing_mock_band_badge.dart';
+import 'package:ustadia_user_app/features/practice/data/models/ielts_mock_models.dart';
+import 'package:ustadia_user_app/features/practice/presentation/cubit/ielts_mock/ielts_mock_tests_cubit.dart';
+import 'package:ustadia_user_app/features/practice/presentation/widgets/ielts_mock/ielts_mock_band_badge.dart';
 import 'package:ustadia_user_app/injection_container.dart';
 import 'package:ustadia_user_app/router.dart';
 
-/// Writing mock: every published test with its tasks and the student's bands.
-class WritingMockTestsPage extends StatefulWidget {
-  const WritingMockTestsPage({super.key});
+/// Writing or Speaking mock: every published test with its tasks and the
+/// student's bands.
+class IeltsMockTestsPage extends StatefulWidget {
+  final IeltsMockPart part;
+
+  const IeltsMockTestsPage({super.key, required this.part});
 
   @override
-  State<WritingMockTestsPage> createState() => _WritingMockTestsPageState();
+  State<IeltsMockTestsPage> createState() => _IeltsMockTestsPageState();
 }
 
-class _WritingMockTestsPageState extends State<WritingMockTestsPage> {
-  final WritingMockTestsCubit cubit = sl<WritingMockTestsCubit>();
+class _IeltsMockTestsPageState extends State<IeltsMockTestsPage> {
+  late final IeltsMockTestsCubit cubit = sl<IeltsMockTestsCubit>(param1: widget.part);
+
+  bool get isWriting => widget.part == IeltsMockPart.writing;
 
   /// --- Life cycle ---
 
@@ -40,30 +45,32 @@ class _WritingMockTestsPageState extends State<WritingMockTestsPage> {
 
   /// --- Methods ---
 
-  Future<void> openTask(WritingMockTaskRef ref) async {
-    await context.push(writingMockTaskRoute, extra: ref);
+  Future<void> openTask(IeltsMockTaskRef ref) async {
+    await context.push(isWriting ? writingMockTaskRoute : speakingMockTaskRoute, extra: ref);
     if (mounted) await cubit.load();
   }
 
   /// --- Widgets ---
 
-  Widget taskRow(BuildContext context, WritingMockTaskRef ref, double? band) => InkWell(
+  Widget taskRow(BuildContext context, IeltsMockTaskRef ref, double? band) => InkWell(
       onTap: () => openTask(ref),
       borderRadius: Style.border12,
       child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
           child: Row(children: [
             Expanded(
-                child: Text('Task {number}'.tr(namedArgs: {'number': '${ref.taskPart}'}),
+                child: Text(
+                    (isWriting ? 'Task {number}' : 'Part {number}')
+                        .tr(namedArgs: {'number': '${ref.taskPart}'}),
                     style: Style.bodyw4(context))),
-            if (band != null) WritingMockBandBadge(band: band),
+            if (band != null) IeltsMockBandBadge(band: band),
             const SizedBox(width: 8),
             Icon(Icons.chevron_right, color: context.cs.onTertiary)
           ])));
 
-  Widget testCard(BuildContext context, WritingMockSeries series, WritingMockTest test,
-      WritingMockScores scores) {
-    final overall = scores.writingBand(series.taskRef(test, 1));
+  Widget testCard(
+      BuildContext context, IeltsMockSeries series, IeltsMockTest test, IeltsMockScores scores) {
+    final overall = scores.moduleBand(series.taskRef(widget.part, test, 1));
     return PrimaryBox(
         isTappable: false,
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
@@ -78,12 +85,12 @@ class _WritingMockTestsPageState extends State<WritingMockTestsPage> {
           ]),
           const SizedBox(height: 4),
           for (final part in test.taskParts)
-            taskRow(
-                context, series.taskRef(test, part), scores.taskBand(series.taskRef(test, part)))
+            taskRow(context, series.taskRef(widget.part, test, part),
+                scores.taskBand(series.taskRef(widget.part, test, part)))
         ]));
   }
 
-  Widget list(BuildContext context, WritingMockTestsState state) =>
+  Widget list(BuildContext context, IeltsMockTestsState state) =>
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (final series in state.series) ...[
           Padding(
@@ -96,7 +103,7 @@ class _WritingMockTestsPageState extends State<WritingMockTestsPage> {
         ]
       ]);
 
-  Widget content(BuildContext context, WritingMockTestsState state) {
+  Widget content(BuildContext context, IeltsMockTestsState state) {
     if (state.series.isNotEmpty) return list(context, state);
     if (state.status.isError) {
       return Padding(
@@ -107,7 +114,7 @@ class _WritingMockTestsPageState extends State<WritingMockTestsPage> {
       return Padding(
           padding: const EdgeInsets.only(top: 80),
           child: Center(
-              child: Text('No writing tests yet'.tr(),
+              child: Text((isWriting ? 'No writing tests yet' : 'No speaking tests yet').tr(),
                   style: Style.bodyw4(context, color: TextColorRole.greyColor))));
     }
     return const ShimmerList(
@@ -121,12 +128,12 @@ class _WritingMockTestsPageState extends State<WritingMockTestsPage> {
   Widget build(BuildContext context) => Scaffold(
       backgroundColor: context.cs.surface,
       body: PrimaryBackground(
-          title: 'Writing mock'.tr(),
+          title: (isWriting ? 'Writing mock' : 'Speaking mock').tr(),
           child: RefreshIndicator(
               onRefresh: cubit.load,
               child: ListView(physics: const AlwaysScrollableScrollPhysics(), children: [
                 const SizedBox(height: 8),
-                BlocBuilder<WritingMockTestsCubit, WritingMockTestsState>(
+                BlocBuilder<IeltsMockTestsCubit, IeltsMockTestsState>(
                     bloc: cubit, builder: content),
                 const SizedBox(height: 40)
               ]))));
