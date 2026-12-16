@@ -66,6 +66,10 @@ import 'package:ustadia_user_app/features/practice/presentation/pages/speed_mix/
 import 'package:ustadia_user_app/features/practice/presentation/pages/word_match/practice_word_match_page.dart';
 import 'package:ustadia_user_app/features/practice/presentation/pages/word_match/practice_word_match_sets_page.dart';
 import 'package:ustadia_user_app/features/practice/presentation/pages/writing_assesment/practice_writing_assessment_page.dart';
+import 'package:ustadia_user_app/features/practice/data/models/writing_mock_models.dart';
+import 'package:ustadia_user_app/features/practice/presentation/pages/writing_mock/writing_mock_result_page.dart';
+import 'package:ustadia_user_app/features/practice/presentation/pages/writing_mock/writing_mock_task_page.dart';
+import 'package:ustadia_user_app/features/practice/presentation/pages/writing_mock/writing_mock_tests_page.dart';
 import 'package:ustadia_user_app/features/practice/presentation/widgets/practice_detail_loader.dart';
 import 'package:ustadia_user_app/features/profile/presentation/pages/edit_account_page.dart';
 import 'package:ustadia_user_app/features/profile/presentation/pages/leaderboard_page.dart';
@@ -172,6 +176,11 @@ const wordRainPath = 'word-rain';
 const wordRainPlayPath = 'play';
 const wordRainResultPath = 'result';
 
+// Writing mock: tests -> task -> result
+const writingMockPath = 'writing-mock';
+const writingMockTaskPath = 'task';
+const writingMockResultPath = 'result';
+
 // Profile
 const leaderboardPath = 'leaderboard';
 const notificationsPath = 'notifications';
@@ -206,6 +215,9 @@ const speedMixResultRoute = '$speedMixRoute/$speedMixResultPath';
 const wordRainRoute = '$practiceRoute/$wordRainPath';
 const wordRainPlayRoute = '$wordRainRoute/$wordRainPlayPath';
 const wordRainResultRoute = '$wordRainRoute/$wordRainResultPath';
+const writingMockRoute = '$practiceRoute/$writingMockPath';
+const writingMockTaskRoute = '$writingMockRoute/$writingMockTaskPath';
+const writingMockResultRoute = '$writingMockRoute/$writingMockResultPath';
 
 const leaderboardRoute = '$profileRoute/$leaderboardPath';
 const notificationsRoute = '$profileRoute/$notificationsPath';
@@ -678,6 +690,31 @@ final appRouter = GoRouter(
                           state.extra is WordRainResultParams ? null : wordRainRoute,
                       builder: (_, state) =>
                           WordRainResultPage(params: state.extra as WordRainResultParams),
+                    ),
+                  ],
+                ),
+
+                /// Writing mock: tests -> task -> result
+                GoRoute(
+                  path: writingMockPath,
+                  parentNavigatorKey: _rootKey,
+                  builder: (_, __) => const WritingMockTestsPage(),
+                  routes: [
+                    GoRoute(
+                      path: writingMockTaskPath,
+                      parentNavigatorKey: _rootKey,
+                      redirect: (_, state) =>
+                          state.extra is WritingMockTaskRef ? null : writingMockRoute,
+                      builder: (_, state) =>
+                          WritingMockTaskPage(taskRef: state.extra as WritingMockTaskRef),
+                    ),
+                    GoRoute(
+                      path: writingMockResultPath,
+                      parentNavigatorKey: _rootKey,
+                      redirect: (_, state) =>
+                          state.extra is WritingMockSubmission ? null : writingMockRoute,
+                      builder: (_, state) =>
+                          WritingMockResultPage(submission: state.extra as WritingMockSubmission),
                     ),
                   ],
                 ),
