@@ -1108,5 +1108,7 @@
   "Your answers could not be checked": "Javoblaringizni tekshirib bo‘lmadi",
   "Scored by AI without pronunciation. The real exam result may differ.": "Ballni AI qo‘ydi, talaffuz hisobga olinmagan. Haqiqiy imtihon natijasi farq qilishi mumkin.",
   "Keep my answer": "Javobimni qoldirish",
-  "What you said": "Siz aytgan javoblar"
+  "What you said": "Siz aytgan javoblar",
+  "Your answer is too long. Shorten it to {max} words.": "Javobingiz juda uzun. Uni {max} so‘zgacha qisqartiring.",
+  "Too many recordings in an hour. Wait a little and send it again.": "Bir soatda juda ko‘p yozuv yuborildi. Biroz kutib, qayta yuboring."
 }

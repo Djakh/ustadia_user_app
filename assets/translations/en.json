@@ -1107,5 +1107,7 @@
   "Your answers could not be checked": "Your answers could not be checked",
   "Scored by AI without pronunciation. The real exam result may differ.": "Scored by AI without pronunciation. The real exam result may differ.",
   "Keep my answer": "Keep my answer",
-  "What you said": "What you said"
+  "What you said": "What you said",
+  "Your answer is too long. Shorten it to {max} words.": "Your answer is too long. Shorten it to {max} words.",
+  "Too many recordings in an hour. Wait a little and send it again.": "Too many recordings in an hour. Wait a little and send it again."
 }

@@ -87,6 +87,9 @@ class WritingMockTaskCubit extends Cubit<WritingMockTaskState> {
   /// The backend keeps shorter answers as drafts.
   static const minWordsToSubmit = 10;
 
+  /// The backend refuses longer answers.
+  static const maxWordsToSubmit = 1000;
+
   final IeltsMockRemoteDataSource remote;
   final IeltsMockTaskRef ref;
 

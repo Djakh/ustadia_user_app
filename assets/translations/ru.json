@@ -1108,5 +1108,7 @@
   "Your answers could not be checked": "Не удалось проверить ваши ответы",
   "Scored by AI without pronunciation. The real exam result may differ.": "Балл поставил AI, без учёта произношения. Результат настоящего экзамена может отличаться.",
   "Keep my answer": "Оставить мой ответ",
-  "What you said": "Что вы сказали"
+  "What you said": "Что вы сказали",
+  "Your answer is too long. Shorten it to {max} words.": "Ответ слишком длинный. Сократите его до {max} слов.",
+  "Too many recordings in an hour. Wait a little and send it again.": "Слишком много записей за час. Подождите немного и отправьте ещё раз."
 }

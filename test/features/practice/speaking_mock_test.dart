@@ -172,6 +172,18 @@ void main() {
     await _leave(tester);
   });
 
+  testWidgets('too many recordings: the answer waits to be sent', (tester) async {
+    final backend = _Backend()..failing['POST $_task/speaking-questions/1/answer'] = 429;
+    final audio = _Audio(directory);
+    await _open(tester, backend, audio, speakingMockTaskRoute, extra: _ref);
+    await _startAnswer(tester, audio);
+    await _finishAnswer(tester);
+    expect(find.textContaining('Too many recordings in an hour.'), findsOneWidget);
+    expect(find.text('Send again'), findsOneWidget);
+    expect(audio.deleted, isEmpty);
+    await _leave(tester);
+  });
+
   testWidgets('silence asks for a new recording', (tester) async {
     final backend = _Backend()..failing['POST $_task/speaking-questions/1/answer'] = 422;
     final audio = _Audio(directory);

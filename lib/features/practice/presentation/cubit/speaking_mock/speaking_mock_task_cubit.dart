@@ -257,14 +257,17 @@ class SpeakingMockTaskCubit extends Cubit<SpeakingMockTaskState> {
           phase: SpeakingMockPhase.idle, flow: state.flow.withAnswer(number, answer)));
     } catch (error) {
       if (isClosed) return;
+      final status = error is DioException ? error.response?.statusCode : null;
       // No speech in it: sending the same recording again would not help.
-      final isUseless = error is DioException && error.response?.statusCode == 422;
+      final isUseless = status == 422;
       if (isUseless) _dropUnsent();
       emit(state.copyWith(
           phase: isUseless ? SpeakingMockPhase.ready : SpeakingMockPhase.unsent,
-          errorMessage: isUseless
-              ? 'No speech was recognised. Try again, a little closer to the microphone.'
-              : DioErrorMessage.fromUnknown(error)));
+          errorMessage: switch (status) {
+            422 => 'No speech was recognised. Try again, a little closer to the microphone.',
+            429 => 'Too many recordings in an hour. Wait a little and send it again.',
+            _ => DioErrorMessage.fromUnknown(error)
+          }));
     }
   }
 

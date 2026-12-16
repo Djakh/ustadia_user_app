@@ -8,12 +8,16 @@ class IeltsMockQuotaNote extends StatelessWidget {
 
   const IeltsMockQuotaNote({super.key, required this.quota});
 
+  /// The daily limit may open only tomorrow.
+  static String _opening(DateTime at) =>
+      DateFormat(DateUtils.isSameDay(at, DateTime.now()) ? 'HH:mm' : 'dd.MM, HH:mm').format(at);
+
   @override
   Widget build(BuildContext context) {
     final again = quota.availableAgainAt;
     final text = !quota.isAvailable && again != null
         ? 'All checks are used. The next one opens at {time}.'
-            .tr(namedArgs: {'time': DateFormat('HH:mm').format(again)})
+            .tr(namedArgs: {'time': _opening(again)})
         : 'Checks left now: {count}'.tr(namedArgs: {'count': '${quota.left}'});
     return Text(text,
         textAlign: TextAlign.center,

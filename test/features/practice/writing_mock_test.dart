@@ -205,6 +205,21 @@ void main() {
     await _leave(tester);
   });
 
+  testWidgets('an answer over 1000 words cannot be sent', (tester) async {
+    await _open(tester, _Backend(), writingMockTaskRoute, extra: _ref);
+    await tester.enterText(find.byType(TextField), _words(1001));
+    await tester.pump();
+    expect(find.text('1001 / 1000 words'), findsOneWidget);
+    expect(find.text('Your answer is too long. Shorten it to 1000 words.'), findsOneWidget);
+    expect(_submitEnabled(tester), isFalse);
+    expect(tester.takeException(), isNull);
+
+    await tester.enterText(find.byType(TextField), _words(1000));
+    await tester.pump();
+    expect(_submitEnabled(tester), isTrue);
+    await _leave(tester);
+  });
+
   testWidgets('used-up quota blocks sending', (tester) async {
     final backend = _Backend()
       ..quota = {
