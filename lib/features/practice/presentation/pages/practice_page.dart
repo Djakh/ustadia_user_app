@@ -115,7 +115,8 @@ class PracticePageState extends State<PracticePage> {
           const SizedBox(height: 10),
           const PracticeWordRainCard(),
           activityList(context),
-//          const SizedBox(height: 80),
+          // Keeps the last card above the floating navigation bar.
+          const SizedBox(height: 80),
         ],
       ));
 
