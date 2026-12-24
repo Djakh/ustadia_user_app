@@ -17,12 +17,12 @@ class PracticeSentenceBuilderWordModel {
       PracticeSentenceBuilderWordModel(
         id: json['id']?.toString() ?? '',
         sentenceBuilderQuestionId:
-            (json['sentenceBuilderQuestionId'] ?? json['sentence_builder_question_id'])
+            (json['sentenceBuilderQuestionId'])
                     ?.toString() ??
                 '',
         word: json['word']?.toString() ?? '',
-        correctPosition: _toInt(json['correctPosition'] ?? json['correct_position']),
-        order: _toInt(json['order'] ?? json['orderIndex'] ?? json['order_index']),
+        correctPosition: _toInt(json['correctPosition']),
+        order: _toInt(json['order'] ?? json['orderIndex']),
       );
 }
 
@@ -54,7 +54,6 @@ class PracticeSentenceBuilderQuestionModel {
     final words = _listFromAny(json, const [
           'words',
           'sentenceBuilderWords',
-          'sentence_builder_words',
         ])
             ?.whereType<Map<String, dynamic>>()
             .map(PracticeSentenceBuilderWordModel.fromJson)
@@ -64,11 +63,11 @@ class PracticeSentenceBuilderQuestionModel {
     return PracticeSentenceBuilderQuestionModel(
       id: json['id']?.toString() ?? '',
       sentenceBuilderId:
-          (json['sentenceBuilderId'] ?? json['sentence_builder_id'])?.toString() ?? '',
-      audioId: (json['audioId'] ?? json['audio_id'])?.toString(),
+          (json['sentenceBuilderId'])?.toString() ?? '',
+      audioId: (json['audioId'])?.toString(),
       hint: json['hint']?.toString(),
       translation: json['translation']?.toString(),
-      order: _toInt(json['order'] ?? json['orderIndex'] ?? json['order_index']),
+      order: _toInt(json['order'] ?? json['orderIndex']),
       words: words,
     );
   }
@@ -103,7 +102,6 @@ class PracticeSentenceBuilderSetModel {
     final questions = _listFromAny(json, const [
           'questions',
           'sentenceBuilderQuestions',
-          'sentence_builder_questions',
         ])
             ?.whereType<Map<String, dynamic>>()
             .map(PracticeSentenceBuilderQuestionModel.fromJson)
@@ -115,12 +113,12 @@ class PracticeSentenceBuilderSetModel {
       title: json['title']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
       difficulty: json['difficulty']?.toString(),
-      isPublic: _toBool(json['isPublic'] ?? json['is_public']),
-      isPublished: _toBool(json['isPublished'] ?? json['is_published']),
+      isPublic: _toBool(json['isPublic']),
+      isPublished: _toBool(json['isPublished']),
       status: json['status']?.toString() ?? '',
       totalQuestions:
-          _toInt(json['totalQuestions'] ?? json['total_questions'], fallback: questions.length),
-      answeredQuestions: _toInt(json['answeredQuestions'] ?? json['answered_questions']),
+          _toInt(json['totalQuestions'], fallback: questions.length),
+      answeredQuestions: _toInt(json['answeredQuestions']),
       questions: questions,
     );
   }

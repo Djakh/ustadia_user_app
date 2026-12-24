@@ -18,11 +18,11 @@ class AiChatMessageModel {
 
   factory AiChatMessageModel.fromJson(Map<String, dynamic> json) => AiChatMessageModel(
       id: _resolveId(json),
-      topicId: (json['topicId'] ?? json['topic_id'])?.toString() ?? '',
-      userId: (json['userId'] ?? json['user_id'])?.toString() ?? '',
+      topicId: (json['topicId'])?.toString() ?? '',
+      userId: (json['userId'])?.toString() ?? '',
       role: json['role']?.toString() ?? '',
       content: json['content']?.toString() ?? '',
-      createdAt: DateTime.tryParse((json['created_at'] ?? json['createdAt'])?.toString() ?? '') ??
+      createdAt: DateTime.tryParse((json['createdAt'])?.toString() ?? '') ??
           DateTime.now(),
       isFinished: _parseBool(json['isFinished']));
 
@@ -46,10 +46,10 @@ class AiChatMessageModel {
   static String _resolveId(Map<String, dynamic> json) {
     final directId = json['id']?.toString() ?? '';
     if (directId.isNotEmpty) return directId;
-    final topicId = (json['topicId'] ?? json['topic_id'])?.toString() ?? '';
-    final userId = (json['userId'] ?? json['user_id'])?.toString() ?? '';
+    final topicId = (json['topicId'])?.toString() ?? '';
+    final userId = (json['userId'])?.toString() ?? '';
     final role = json['role']?.toString() ?? '';
-    final createdAt = (json['created_at'] ?? json['createdAt'])?.toString() ?? '';
+    final createdAt = (json['createdAt'])?.toString() ?? '';
     final content = json['content']?.toString() ?? '';
     return '$topicId|$userId|$role|$createdAt|$content';
   }

@@ -12,7 +12,7 @@ class FlashcardStatusResponse {
   factory FlashcardStatusResponse.fromJson(Map<String, dynamic> json) => FlashcardStatusResponse(
         back: json['back']?.toString(),
         status: json['status']?.toString() ?? '',
-        isAnswered: _toBoolOrNull(json['is_answered'] ?? json['isAnswered']),
+        isAnswered: _toBoolOrNull(json['isAnswered']),
       );
 
   static bool? _toBoolOrNull(dynamic value) {

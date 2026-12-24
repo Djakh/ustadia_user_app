@@ -267,7 +267,7 @@ void main() {
   testWidgets('first submit keeps evidence answer button when correct id comes from result',
       (tester) async {
     await _registerQuizDependencies({
-      'q1': _submitResult('q1', isCorrect: false, correctAnswerIds: ['q1_true'])
+      'q1': _submitResult('q1', isCorrect: false, correctAnswerIds: ['q1True'])
     });
     await _pumpQuiz(
         tester, [_choiceQuestion(id: 'q1', withTextEvidence: true, correctAnswerMarked: false)],
@@ -432,7 +432,7 @@ void main() {
       (tester) async {
     const content = 'Here is answer text.';
     await _registerQuizDependencies({
-      'q1': _submitResult('q1', isCorrect: false, correctAnswerIds: ['q1_true'])
+      'q1': _submitResult('q1', isCorrect: false, correctAnswerIds: ['q1True'])
     }, freshQuestions: [
       _choiceQuestion(id: 'q1', withTextEvidence: true)
     ]);
@@ -565,9 +565,9 @@ Future<void> _pumpQuiz(WidgetTester tester, List<SectionQuestionModel> questions
 Map<String, dynamic> _submitResult(String questionId,
         {required bool isCorrect, List<String> correctAnswerIds = const []}) =>
     {
-      'question_id': questionId,
-      'is_correct': isCorrect,
-      if (correctAnswerIds.isNotEmpty) 'correct_answer_ids': correctAnswerIds,
+      'questionId': questionId,
+      'isCorrect': isCorrect,
+      if (correctAnswerIds.isNotEmpty) 'correctAnswerIds': correctAnswerIds,
     };
 
 SectionQuestionModel _choiceQuestion(
@@ -619,19 +619,19 @@ SectionQuestionModel _question(
         int maxSelections = 1}) =>
     SectionQuestionModel.fromJson({
       'id': id,
-      'section_id': 'section',
+      'sectionId': 'section',
       'type': type,
       'title': title ?? 'Question $id',
       'description': null,
-      'difficulty_id': 'difficulty',
-      'order_index': 0,
+      'difficultyId': 'difficulty',
+      'orderIndex': 0,
       'xp': 1,
-      'is_answered': false,
-      'number_of_blanks': numberOfBlanks,
-      'blank_answers': blankAnswers,
-      'user_blank_answers': null,
+      'isAnswered': false,
+      'numberOfBlanks': numberOfBlanks,
+      'blankAnswers': blankAnswers,
+      'userBlankAnswers': null,
       'answers': answers,
-      'max_selections': maxSelections,
+      'maxSelections': maxSelections,
     }, unitId: 'unit', lessonId: 'lesson');
 
 Map<String, dynamic> _answer(
@@ -648,16 +648,16 @@ Map<String, dynamic> _answer(
         String? transcript}) =>
     {
       'id': id,
-      'question_id': questionId,
-      'answer_text': text,
-      'is_correct': isCorrect,
-      'order_index': orderIndex,
-      'user_selected': false,
-      'start_position': startPosition,
-      'end_position': endPosition,
+      'questionId': questionId,
+      'answerText': text,
+      'isCorrect': isCorrect,
+      'orderIndex': orderIndex,
+      'userSelected': false,
+      'startPosition': startPosition,
+      'endPosition': endPosition,
       'positions': positions,
-      'audio_start_time': audioStartTime,
-      'audio_end_time': audioEndTime,
+      'audioStartTime': audioStartTime,
+      'audioEndTime': audioEndTime,
       'transcript': transcript,
     };
 
@@ -688,7 +688,7 @@ class _FakeLearnRemoteDataSource extends LearnRemoteDataSource {
       'title': 'Section',
       'type': 'reading',
       'content': freshContent,
-      'order_index': 0,
+      'orderIndex': 0,
       'questions': freshQuestions.map((question) => _questionToJson(question)).toList(),
     });
   }
@@ -696,49 +696,49 @@ class _FakeLearnRemoteDataSource extends LearnRemoteDataSource {
 
 Map<String, dynamic> _questionToJson(SectionQuestionModel question) => {
       'id': question.id,
-      'section_id': question.sectionId,
+      'sectionId': question.sectionId,
       'type': question.questionType,
       'title': question.title,
       'description': question.description,
       'difficulty': question.difficulty,
-      'order_index': question.orderIndex,
+      'orderIndex': question.orderIndex,
       'xp': question.xp,
-      'is_answered': question.isAnswered,
-      'number_of_blanks': question.numberOfBlanks,
-      'blank_answers': question.blankAnswers
+      'isAnswered': question.isAnswered,
+      'numberOfBlanks': question.numberOfBlanks,
+      'blankAnswers': question.blankAnswers
           .map((item) => {
                 'position': item.position,
                 'answer': item.answer,
                 'transcript': item.transcript,
-                'audio_start_time': item.audioStartTime,
-                'audio_end_time': item.audioEndTime,
+                'audioStartTime': item.audioStartTime,
+                'audioEndTime': item.audioEndTime,
                 'positions': item.positions
                     .map((position) => {'start': position.start, 'end': position.end})
                     .toList(),
               })
           .toList(),
-      'user_blank_answers': question.userBlankAnswers
+      'userBlankAnswers': question.userBlankAnswers
           .map((item) => {'position': item.position, 'answer': item.answer})
           .toList(),
       'answers': question.answers
           ?.map((answer) => {
                 'id': answer.id,
-                'question_id': answer.questionId,
-                'answer_text': answer.answerText,
-                'is_correct': answer.isCorrect,
-                'order_index': answer.orderIndex,
-                'user_selected': answer.userSelected,
+                'questionId': answer.questionId,
+                'answerText': answer.answerText,
+                'isCorrect': answer.isCorrect,
+                'orderIndex': answer.orderIndex,
+                'userSelected': answer.userSelected,
                 'transcript': answer.transcript,
-                'start_position': answer.startPosition,
-                'end_position': answer.endPosition,
+                'startPosition': answer.startPosition,
+                'endPosition': answer.endPosition,
                 'positions': answer.positions
                     .map((position) => {'start': position.start, 'end': position.end})
                     .toList(),
-                'audio_start_time': answer.audioStartTime,
-                'audio_end_time': answer.audioEndTime,
+                'audioStartTime': answer.audioStartTime,
+                'audioEndTime': answer.audioEndTime,
               })
           .toList(),
-      'max_selections': question.maxSelections,
+      'maxSelections': question.maxSelections,
     };
 
 class _FakeAssignmentsRemoteDataSource extends AssignmentsRemoteDataSource {

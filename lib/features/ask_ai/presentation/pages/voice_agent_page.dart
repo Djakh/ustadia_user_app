@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
+import 'package:ustadia_user_app/core/network/api_v2.dart';
 import 'package:ustadia_user_app/assets/themes/app_colors.dart';
 import 'package:ustadia_user_app/core/compliance/report_reason_dialog.dart';
 import 'package:ustadia_user_app/core/tutorial/guided_tutorial_page.dart';
@@ -220,7 +221,8 @@ class VoiceAgentPageState extends State<VoiceAgentPage>
     });
     nextSocket.on('newMessage', (payload) {
       if (payload is! Map) return;
-      final data = Map<String, dynamic>.from(payload);
+      // Socket events are not part of the v2 HTTP API; their keys can be snake_case.
+      final data = withCamelCaseKeys(payload) as Map<String, dynamic>;
       if (data['topicId']?.toString() != widget.topic.id) return;
       final message = AiChatMessageModel.fromJson(data);
       context.read<AskAiBloc>().add(AskAiMessageReceived(message: message));

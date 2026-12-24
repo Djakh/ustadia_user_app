@@ -24,12 +24,12 @@ class PracticeWordMatchOptionModel {
   factory PracticeWordMatchOptionModel.fromJson(Map<String, dynamic> json) =>
       PracticeWordMatchOptionModel(
         id: json['id']?.toString() ?? '',
-        wordMatchId: (json['wordMatchId'] ?? json['word_match_id'])?.toString() ?? '',
+        wordMatchId: (json['wordMatchId'])?.toString() ?? '',
         word: json['word']?.toString() ?? '',
         match: json['match']?.toString(),
         type: json['type']?.toString() ?? '',
-        pairId: _toInt(json['pairId'] ?? json['pair_id']),
-        order: _toInt(json['order'] ?? json['orderIndex'] ?? json['order_index']),
+        pairId: _toInt(json['pairId']),
+        order: _toInt(json['order'] ?? json['orderIndex']),
       );
 }
 
@@ -70,11 +70,11 @@ class PracticeWordMatchSetModel {
       title: json['title']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
       difficulty: json['difficulty']?.toString(),
-      isPublic: _toBool(json['isPublic'] ?? json['is_public']),
-      isPublished: _toBool(json['isPublished'] ?? json['is_published']),
+      isPublic: _toBool(json['isPublic']),
+      isPublished: _toBool(json['isPublished']),
       status: json['status']?.toString() ?? '',
-      totalOptions: _toInt(json['totalOptions'] ?? json['total_options'], fallback: options.length),
-      answered: _toInt(json['answered'] ?? json['answered_options']),
+      totalOptions: _toInt(json['totalOptions'], fallback: options.length),
+      answered: _toInt(json['answered'] ?? json['answeredOptions']),
       options: options,
     );
   }
@@ -84,7 +84,7 @@ List<dynamic>? _optionsFrom(Map<String, dynamic> json) {
   final direct = json['options'];
   if (direct is List<dynamic>) return direct;
 
-  final questions = json['questions'] ?? json['wordMatchQuestions'] ?? json['word_match_questions'];
+  final questions = json['questions'] ?? json['wordMatchQuestions'];
   if (questions is! List<dynamic>) return null;
 
   return questions.whereType<Map<String, dynamic>>().expand((question) {

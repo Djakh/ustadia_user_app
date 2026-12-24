@@ -12,10 +12,23 @@ void main() {
     path = '/home/learn_lessons';
     opened = 0;
     handler = SubscriptionExpiredHandler(
-        openPaywall: () => opened++,
+        openPaywall: (_) => opened++,
         currentPath: () => path,
         ignoredPaths: const {'/', '/login'},
         clock: () => now);
+  });
+
+  test('tells the paywall whether the plan ended or was never bought', () {
+    final flags = <bool>[];
+    final h = SubscriptionExpiredHandler(openPaywall: flags.add, currentPath: () => path);
+    h.handle(false);
+    expect(flags, [false]);
+    h
+      ..paywallShown()
+      ..paywallHidden()
+      ..reset()
+      ..handle();
+    expect(flags, [false, true]);
   });
 
   test('a burst of 402 responses opens the paywall once', () {

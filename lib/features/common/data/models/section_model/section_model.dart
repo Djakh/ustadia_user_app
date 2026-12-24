@@ -128,12 +128,10 @@ class SectionModel {
   factory SectionModel.fromJson(Map<String, dynamic> json,
       {SectionSource? source, String? assignmentId, String? mockId, String? mockAttemptId}) {
     final resolvedSectionId = json['id']?.toString() ??
-        json['section_id']?.toString() ??
         json['sectionId']?.toString() ??
-        json['sub_section_id']?.toString() ??
         json['subSectionId']?.toString() ??
         '';
-    final orderIndex = toInt(json['order_index']);
+    final orderIndex = toInt(json['orderIndex']);
     final type = SectionTypeX.fromApi(json['type']?.toString() ?? '');
     final questionsJson = json['questions'];
     final totalQuestions = type == SectionType.article
@@ -141,21 +139,21 @@ class SectionModel {
         : toInt(json['totalQuestions'] ??
             json['totalquestions'] ??
             json['taskCount'] ??
-            json['questions_count'] ??
+            json['questionsCount'] ??
             (questionsJson is List ? questionsJson.length : null));
     final answeredQuestionsValue = json['answeredQuestions'] ??
         json['answeredquestions'] ??
         json['CompletedTaskCount'] ??
         json['completedTaskCount'] ??
-        json['answered_questions_count'];
+        json['answeredQuestionsCount'];
     final answeredQuestions = type == SectionType.article || answeredQuestionsValue == null
         ? null
         : toInt(answeredQuestionsValue);
-    final resolvedAssignmentId = assignmentId ?? json['assignment_id']?.toString();
-    final resolvedMockId = mockId ?? json['mock_id']?.toString();
+    final resolvedAssignmentId = assignmentId ?? json['assignmentId']?.toString();
+    final resolvedMockId = mockId ?? json['mockId']?.toString();
     final resolvedMockAttemptId =
-        mockAttemptId ?? json['attempt_id']?.toString() ?? json['mock_attempt_id']?.toString();
-    final lessonId = json['lesson_id']?.toString() ?? json['lessonId']?.toString();
+        mockAttemptId ?? json['attemptId']?.toString() ?? json['mockAttemptId']?.toString();
+    final lessonId = json['lessonId']?.toString();
     final resolvedSource = source ??
         (resolvedAssignmentId != null
             ? SectionSource.assignment
@@ -172,42 +170,37 @@ class SectionModel {
                     mockExamId: resolvedMockId,
                     mockAttemptId: resolvedMockAttemptId,
                     sectionId: resolvedSectionId,
-                    unitId: json['unit_id']?.toString(),
+                    unitId: json['unitId']?.toString(),
                     lessonId: lessonId))
                 .toList() ??
             [];
     questions.sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
     final rawStatus = json['status']?.toString() ?? '';
     final status = type == SectionType.article ? '' : rawStatus;
-    final isAvailable = _toBool(json['is_available'], fallback: rawStatus != 'locked');
+    final isAvailable = _toBool(json['isAvailable'], fallback: rawStatus != 'locked');
     final isLocked = _toBool(json['isLocked'] ?? json['islocked']);
     final SectionProgressState progressState = isLocked || rawStatus == 'locked'
         ? SectionProgressState.locked
         : type == SectionType.article
             ? SectionProgressState.notApplicable
-            : _toBool(json['isCompleted'] ?? json['is_completed'] ?? json['iscompleted']) ||
+            : _toBool(json['isCompleted'] ?? json['iscompleted']) ||
                     status == 'completed' ||
                     status == 'expired'
                 ? SectionProgressState.completed
                 : SectionProgressState.inProgress;
-    final audioFileValue = json['audio_file'] ??
-        json['audioFile'] ??
+    final audioFileValue = json['audioFile'] ??
         json['audio'] ??
-        json['audio_url'] ??
         json['audioUrl'] ??
-        json['audio_file_url'] ??
         json['audioFileUrl'];
-    final audioFileId = json['audio_file_id']?.toString() ??
-        json['audioFileId']?.toString() ??
-        json['audio_id']?.toString() ??
+    final audioFileId = json['audioFileId']?.toString() ??
         json['audioId']?.toString();
     // Image hotspots are an article-only content format. Keep other section
     // types focused on their normal lesson/question payloads.
     final imageValue = type == SectionType.article
-        ? json['image'] ?? json['image_file'] ?? json['imageFile']
+        ? json['image'] ?? json['imageFile']
         : null;
     final linkPositionsValue =
-        type == SectionType.article ? json['link_positions'] ?? json['linkPositions'] : null;
+        type == SectionType.article ? json['linkPositions'] : null;
     final linkPositions = linkPositionsValue is List
         ? linkPositionsValue
             .whereType<Map>()
@@ -223,7 +216,7 @@ class SectionModel {
 
     return SectionModel(
         id: resolvedSectionId,
-        unitId: json['unit_id']?.toString() ?? '',
+        unitId: json['unitId']?.toString() ?? '',
         lessonId: lessonId,
         title: json['title']?.toString() ?? '',
         content: json['content']?.toString() ?? '',
@@ -235,11 +228,11 @@ class SectionModel {
         mockAttemptId: resolvedMockAttemptId,
         audioFileId: audioFileId,
         audioFile: LearnAudioFileModel.fromDynamic(audioFileValue),
-        flashCardSetId: json['flashcard_set_id']?.toString(),
-        flashCardSet: json['flashcard_set'] is Map<String, dynamic>
-            ? LearnFlashcardSetModel.fromJson(json['flashcard_set'] as Map<String, dynamic>)
+        flashCardSetId: json['flashcardSetId']?.toString(),
+        flashCardSet: json['flashcardSet'] is Map<String, dynamic>
+            ? LearnFlashcardSetModel.fromJson(json['flashcardSet'] as Map<String, dynamic>)
             : null,
-        unitIsPublished: json['unit_ispublished'] == null ? null : json['unit_ispublished'] == true,
+        unitIsPublished: json['unitIspublished'] == null ? null : json['unitIspublished'] == true,
         lessonIsPublic: json['lesson_isPublic'] == null ? null : json['lesson_isPublic'] == true,
         questions: questions,
         iconAsset: type.iconAsset,
@@ -247,9 +240,9 @@ class SectionModel {
         sectionType: type,
         sectionStringType: json['type'],
         isLocked: isLocked || status == 'locked' || !isAvailable,
-        timeLimit: json['time_limit'] ?? json['time_limit_seconds'],
-        timeRemainingSeconds: toIntOrNull(json['time_remaining_seconds']),
-        deadlineAt: DateTime.tryParse(json['deadline_at']?.toString() ?? ''),
+        timeLimit: json['timeLimit'] ?? json['timeLimitSeconds'],
+        timeRemainingSeconds: toIntOrNull(json['timeRemainingSeconds']),
+        deadlineAt: DateTime.tryParse(json['deadlineAt']?.toString() ?? ''),
         status: status,
         isAvailable: isAvailable,
         source: resolvedSource,

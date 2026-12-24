@@ -53,7 +53,7 @@ class SectionQuestionModel {
       String? sectionId,
       String? unitId,
       String? lessonId}) {
-    final answersJson = json['answers'] ?? json['answer_options'];
+    final answersJson = json['answers'] ?? json['answerOptions'];
     final answersList = answersJson is List ? answersJson : null;
     final rawAnswers = answersList?.whereType<Map<String, dynamic>>().toList() ?? const [];
     final answers = answersList
@@ -72,15 +72,14 @@ class SectionQuestionModel {
           'has answers but no correct option in payload. '
           'rawAnswers=${rawAnswers.map((answer) => {
                 'id': answer['id'],
-                'text': answer['answer_text'],
-                'is_correct': answer['is_correct'],
+                'text': answer['answerText'],
                 'isCorrect': answer['isCorrect'],
                 'correct': answer['correct'],
-                'user_selected': answer['user_selected'],
+                'userSelected': answer['userSelected'],
               }).toList()}');
     }
-    final blankAnswersJson = json['blank_answers'] ?? json['blankAnswers'];
-    final userBlankAnswersJson = json['user_blank_answers'] ?? json['userBlankAnswers'];
+    final blankAnswersJson = json['blankAnswers'];
+    final userBlankAnswersJson = json['userBlankAnswers'];
     final blankAnswers = (blankAnswersJson as List<dynamic>?)
             ?.whereType<Map<String, dynamic>>()
             .map(SectionBlankAnswer.fromJson)
@@ -93,11 +92,10 @@ class SectionQuestionModel {
         studentBlankAnswers(json['studentAnswer']);
     return SectionQuestionModel(
       id: json['id']?.toString() ?? '',
-      sectionId: json['section_id']?.toString() ??
-          json['assignment_section_id']?.toString() ??
+      sectionId: json['sectionId']?.toString() ??
+          json['assignmentSectionId']?.toString() ??
           json['sectionId']?.toString() ??
-          json['mock_section_id']?.toString() ??
-          json['sub_section_id']?.toString() ??
+          json['mockSectionId']?.toString() ??
           json['subSectionId']?.toString() ??
           sectionId ??
           '',
@@ -109,17 +107,17 @@ class SectionQuestionModel {
       title: json['title']?.toString() ?? json['content']?.toString() ?? '',
       description: json['description']?.toString() ?? json['content']?.toString(),
       difficulty: json['difficulty']?.toString() ?? '',
-      orderIndex: _toInt(json['order_index']),
+      orderIndex: _toInt(json['orderIndex']),
       xp: _toInt(json['xp']),
       isAnswered: _toBoolOrNull(
-          json['is_answered'] ?? json['isAnswered'] ?? json['isCompleted'] ?? json['completed']),
+          json['isAnswered'] ?? json['isCompleted'] ?? json['completed']),
       answers: answers,
-      numberOfBlanks: _toInt(json['number_of_blanks'] ?? json['numberOfBlanks']),
+      numberOfBlanks: _toInt(json['numberOfBlanks']),
       blankAnswers: blankAnswers,
       userBlankAnswers: userBlankAnswers,
       source: source,
       questionType: questionType,
-      maxSelections: _toInt(json['max_selections']),
+      maxSelections: _toInt(json['maxSelections']),
     );
   }
 
@@ -172,15 +170,13 @@ class SectionQuestionModel {
 
   static String? selectedAnswerId(dynamic studentAnswer) {
     if (studentAnswer is! Map<String, dynamic>) return null;
-    return studentAnswer['selected_answer_id']?.toString() ??
-        studentAnswer['selectedAnswerId']?.toString() ??
-        studentAnswer['answer_id']?.toString() ??
+    return studentAnswer['selectedAnswerId']?.toString() ??
         studentAnswer['answerId']?.toString();
   }
 
   static List<SectionBlankAnswer> studentBlankAnswers(dynamic studentAnswer) {
     if (studentAnswer is! Map<String, dynamic>) return const [];
-    final blanks = studentAnswer['blank_answers'] ?? studentAnswer['blankAnswers'];
+    final blanks = studentAnswer['blankAnswers'];
     if (blanks is! List) return const [];
     return blanks.whereType<Map<String, dynamic>>().map(SectionBlankAnswer.fromJson).toList();
   }
@@ -230,8 +226,8 @@ class SectionBlankAnswer {
       position: int.tryParse(json['position']?.toString() ?? '') ?? 0,
       answer: json['answer']?.toString(),
       transcript: json['transcript']?.toString(),
-      audioStartTime: _toDoubleOrNull(json['audio_start_time'] ?? json['audioStartTime']),
-      audioEndTime: _toDoubleOrNull(json['audio_end_time'] ?? json['audioEndTime']),
+      audioStartTime: _toDoubleOrNull(json['audioStartTime']),
+      audioEndTime: _toDoubleOrNull(json['audioEndTime']),
       positions: sectionEvidencePositionsFromJson(json['positions']));
 
   static double? _toDoubleOrNull(dynamic value) {

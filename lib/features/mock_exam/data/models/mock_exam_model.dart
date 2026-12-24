@@ -25,17 +25,17 @@ class MockExamAssignModel {
       required this.speakingBand});
 
   factory MockExamAssignModel.fromJson(Map<String, dynamic> json) => MockExamAssignModel(
-      assignId: json['assign_id']?.toString() ?? '',
-      startedAt: DateTime.tryParse(json['started_at']?.toString() ?? ''),
-      isFinished: mockExamModelBool(json['is_finished']),
-      finishedAt: DateTime.tryParse(json['finished_at']?.toString() ?? ''),
-      timeLimitMinutes: mockExamModelIntOrNull(json['time_limit_minutes']),
-      timeRemainingSeconds: mockExamModelIntOrNull(json['time_remaining_seconds']),
-      overallBand: mockExamModelNumOrNull(json['overall_band']),
-      listeningBand: mockExamModelNumOrNull(json['listening_band']),
-      readingBand: mockExamModelNumOrNull(json['reading_band']),
-      writingBand: mockExamModelNumOrNull(json['writing_band']),
-      speakingBand: mockExamModelNumOrNull(json['speaking_band']));
+      assignId: json['assignId']?.toString() ?? '',
+      startedAt: DateTime.tryParse(json['startedAt']?.toString() ?? ''),
+      isFinished: mockExamModelBool(json['isFinished']),
+      finishedAt: DateTime.tryParse(json['finishedAt']?.toString() ?? ''),
+      timeLimitMinutes: mockExamModelIntOrNull(json['timeLimitMinutes']),
+      timeRemainingSeconds: mockExamModelIntOrNull(json['timeRemainingSeconds']),
+      overallBand: mockExamModelNumOrNull(json['overallBand']),
+      listeningBand: mockExamModelNumOrNull(json['listeningBand']),
+      readingBand: mockExamModelNumOrNull(json['readingBand']),
+      writingBand: mockExamModelNumOrNull(json['writingBand']),
+      speakingBand: mockExamModelNumOrNull(json['speakingBand']));
 }
 
 class MockExamTempTokenModel {
@@ -52,8 +52,8 @@ class MockExamTempTokenModel {
   factory MockExamTempTokenModel.fromJson(Map<String, dynamic> json) {
     final data = json['data'] is Map<String, dynamic> ? json['data'] as Map<String, dynamic> : json;
     return MockExamTempTokenModel(
-      accessToken: (data['access_token'] ?? data['accessToken'])?.toString() ?? '',
-      expiresIn: mockExamModelIntOrNull(data['expires_in'] ?? data['expiresIn']) ?? 0,
+      accessToken: (data['accessToken'])?.toString() ?? '',
+      expiresIn: mockExamModelIntOrNull(data['expiresIn']) ?? 0,
       url: data['url']?.toString() ?? '',
     );
   }
@@ -98,10 +98,10 @@ class MockExamAssignmentModel {
 
   factory MockExamAssignmentModel.fromJson(Map<String, dynamic> json) => MockExamAssignmentModel(
       id: json['id']?.toString() ?? '',
-      classId: json['class_id']?.toString() ?? '',
-      startTime: DateTime.tryParse(json['start_time']?.toString() ?? ''),
-      endTime: DateTime.tryParse(json['end_time']?.toString() ?? ''),
-      isActive: mockExamModelBool(json['is_active'], fallback: true),
+      classId: json['classId']?.toString() ?? '',
+      startTime: DateTime.tryParse(json['startTime']?.toString() ?? ''),
+      endTime: DateTime.tryParse(json['endTime']?.toString() ?? ''),
+      isActive: mockExamModelBool(json['isActive'], fallback: true),
       status: json['status']?.toString() ?? '',
       finished: mockExamModelBool(json['finished']),
       attempt: json['attempt'] is Map<String, dynamic>
@@ -134,14 +134,14 @@ class MockExamAssignmentAttemptModel {
 
   factory MockExamAssignmentAttemptModel.fromJson(Map<String, dynamic> json) =>
       MockExamAssignmentAttemptModel(
-          id: json['id']?.toString() ?? json['attempt_id']?.toString() ?? '',
+          id: json['id']?.toString() ?? json['attemptId']?.toString() ?? '',
           status: json['status']?.toString() ?? '',
-          isStarted: mockExamModelBool(json['is_started']),
-          isFinished: mockExamModelBool(json['is_finished']),
-          startedAt: DateTime.tryParse(json['started_at']?.toString() ?? ''),
-          finishedAt: DateTime.tryParse(json['finished_at']?.toString() ?? ''),
-          currentComponentId: json['current_component_id']?.toString() ?? '',
-          currentSubSectionId: json['current_sub_section_id']?.toString() ?? '');
+          isStarted: mockExamModelBool(json['isStarted']),
+          isFinished: mockExamModelBool(json['isFinished']),
+          startedAt: DateTime.tryParse(json['startedAt']?.toString() ?? ''),
+          finishedAt: DateTime.tryParse(json['finishedAt']?.toString() ?? ''),
+          currentComponentId: json['currentComponentId']?.toString() ?? '',
+          currentSubSectionId: json['currentSubSectionId']?.toString() ?? '');
 }
 
 class MockExamModel {
@@ -175,8 +175,8 @@ class MockExamModel {
       required this.deadlineAt});
 
   factory MockExamModel.fromJson(Map<String, dynamic> json) {
-    final timeLimit = mockExamModelIntOrNull(json['time_limit'] ?? json['time_limit_minutes']);
-    final timeRemainingSeconds = mockExamModelIntOrNull(json['time_remaining_seconds']);
+    final timeLimit = mockExamModelIntOrNull(json['timeLimit'] ?? json['timeLimitMinutes']);
+    final timeRemainingSeconds = mockExamModelIntOrNull(json['timeRemainingSeconds']);
     final assign = json['assign'] is Map<String, dynamic>
         ? MockExamAssignModel.fromJson(json['assign'] as Map<String, dynamic>)
         : null;
@@ -192,12 +192,12 @@ class MockExamModel {
         title: json['title']?.toString() ?? '',
         description: json['description']?.toString() ?? '',
         status:
-            json['status']?.toString() ?? (mockExamModelBool(json['is_active']) ? 'active' : ''),
-        teacherId: json['teacher_id']?.toString() ?? '',
+            json['status']?.toString() ?? (mockExamModelBool(json['isActive']) ? 'active' : ''),
+        teacherId: json['teacherId']?.toString() ?? '',
         timeLimit: timeLimit,
         timeRemainingSeconds: timeRemainingSeconds ?? assign?.timeRemainingSeconds,
-        createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
-        updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? ''),
+        createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
+        updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? ''),
         assign: assign,
         assignment: assignment,
         assignments: (json['assignments'] as List<dynamic>?)

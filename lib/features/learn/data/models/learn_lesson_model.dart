@@ -29,7 +29,7 @@ class LearnLessonModel {
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
-      orderIndex: json['order_index'] is int ? json['order_index'] as int : 0,
+      orderIndex: json['orderIndex'] is int ? json['orderIndex'] as int : 0,
       totalUnits: json['totalUnits'] is int ? json['totalUnits'] as int : 0,
       totalSections: json['totalSections'] is int ? json['totalSections'] as int : 0,
       completedSections: json['completedSections'] is int ? json['completedSections'] as int : 0,

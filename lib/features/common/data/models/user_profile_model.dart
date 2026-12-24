@@ -33,7 +33,7 @@ class UserIntroAnswerModel {
       questionDescription: json['questionDescription']?.toString() ?? '',
       answerId: json['answerId']?.toString() ?? '',
       answerText: json['answerText']?.toString() ?? '',
-      createdAt: json['created_at']?.toString() ?? '');
+      createdAt: json['createdAt']?.toString() ?? '');
 }
 
 class UserLevelModel {
@@ -64,9 +64,9 @@ class UserLevelModel {
       name: localizedMap(json['name']),
       description: localizedMap(json['description']),
       isPublic: json['isPublic'] == true,
-      teacherId: json['teacher_id']?.toString(),
-      createdAt: json['created_at']?.toString() ?? '',
-      updatedAt: json['updated_at']?.toString() ?? '');
+      teacherId: json['teacherId']?.toString(),
+      createdAt: json['createdAt']?.toString() ?? '',
+      updatedAt: json['updatedAt']?.toString() ?? '');
 
   String nameForLanguage(String languageCode) {
     final normalized = languageCode.toLowerCase();
@@ -120,9 +120,9 @@ class SocialPermissionsModel {
 
   factory SocialPermissionsModel.fromJson(Map<String, dynamic> json) => SocialPermissionsModel(
       canSubmitIeltsWriting:
-          _nullableBool(json['can_submit_ielts_writing'] ?? json['canSubmitIeltsWriting']),
+          _nullableBool(json['canSubmitIeltsWriting']),
       canUploadPublicAvatar:
-          _nullableBool(json['can_upload_public_avatar'] ?? json['canUploadPublicAvatar']));
+          _nullableBool(json['canUploadPublicAvatar']));
 }
 
 bool? _nullableBool(dynamic value) {
@@ -214,7 +214,7 @@ class UserProfileModel {
         ? profilePictureJson['url']?.toString()
         : profilePictureJson?.toString();
 
-    final permissionsValue = json['social_permissions'] ?? json['socialPermissions'];
+    final permissionsValue = json['socialPermissions'];
     return UserProfileModel(
         id: json['id']?.toString() ?? '',
         firstName: json['firstName']?.toString() ?? '',
@@ -227,8 +227,8 @@ class UserProfileModel {
             .toList(),
         roles: (json['roles'] as List<dynamic>? ?? []).map((item) => item.toString()).toList(),
         language: json['language']?.toString() ?? 'en',
-        levelId: json['level_id']?.toString(),
-        createdAt: json['created_at']?.toString() ?? json['createdAt']?.toString() ?? '',
+        levelId: json['levelId']?.toString(),
+        createdAt: json['createdAt']?.toString() ?? '',
         xp: json['xp']?.toString() ?? '0',
         isDeleted: json['isDeleted'] == true,
         reasoningSessions: json['reasoningSessions'] as List<dynamic>? ?? const [],

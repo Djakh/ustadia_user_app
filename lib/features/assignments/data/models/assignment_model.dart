@@ -51,8 +51,8 @@ class AssignmentModel {
     final assignmentId = json['id']?.toString() ?? '';
     final sectionsJson = json['sections'];
     final parsedDeadline = parseDate(json['deadline']);
-    final createdAt = parseDate(json['created_at']);
-    final updatedAt = parseDate(json['updated_at']);
+    final createdAt = parseDate(json['createdAt']);
+    final updatedAt = parseDate(json['updatedAt']);
     final completedTaskPercentage = toIntValue(json['completedTaskPercentage']);
     final progressValue = completedTaskPercentage;
     return AssignmentModel(
@@ -60,7 +60,7 @@ class AssignmentModel {
         title: json['title'] as String? ?? '',
         description: json['description'] as String? ?? '',
         status: json['status'] as String? ?? '',
-        timeLimit: toIntValue(json['time_limit']),
+        timeLimit: toIntValue(json['timeLimit']),
         deadline: parsedDeadline,
         createdAt: createdAt,
         updatedAt: updatedAt,

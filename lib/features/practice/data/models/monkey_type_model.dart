@@ -31,11 +31,11 @@ class MonkeyTypePracticeModel {
       id: json['id']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
-      isPublic: _toBool(json['isPublic'] ?? json['is_public']),
-      teacherId: json['teacher_id']?.toString() ?? json['teacherId']?.toString() ?? '',
-      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
-      updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? ''),
-      monkeyTypeUrl: _nullableString(json['monkeyTypeUrl'] ?? json['monkey_type_url']),
+      isPublic: _toBool(json['isPublic']),
+      teacherId: json['teacherId']?.toString() ?? '',
+      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
+      updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? ''),
+      monkeyTypeUrl: _nullableString(json['monkeyTypeUrl']),
       texts: texts,
     );
   }
@@ -63,10 +63,10 @@ class MonkeyTypeTextModel {
 
   factory MonkeyTypeTextModel.fromJson(Map<String, dynamic> json) => MonkeyTypeTextModel(
         id: json['id']?.toString() ?? '',
-        practiceId: json['practice_id']?.toString() ?? json['practiceId']?.toString() ?? '',
+        practiceId: json['practiceId']?.toString() ?? '',
         text: json['text']?.toString() ?? '',
-        orderIndex: _toInt(json['order_index'] ?? json['orderIndex']),
-        createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
+        orderIndex: _toInt(json['orderIndex']),
+        createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
       );
 }
 
@@ -97,15 +97,15 @@ class MonkeyTypeAnswerModel {
 
   factory MonkeyTypeAnswerModel.fromJson(Map<String, dynamic> json) => MonkeyTypeAnswerModel(
         id: json['id']?.toString() ?? '',
-        practiceId: json['practice_id']?.toString() ?? json['practiceId']?.toString() ?? '',
-        studentId: json['student_id']?.toString() ?? json['studentId']?.toString() ?? '',
+        practiceId: json['practiceId']?.toString() ?? '',
+        studentId: json['studentId']?.toString() ?? '',
         text: json['text']?.toString() ?? '',
         wpm: _toDouble(json['wpm']),
         accuracy: _toDouble(json['accuracy']),
-        correctChars: _toInt(json['correct_chars'] ?? json['correctChars']),
-        totalChars: _toInt(json['total_chars'] ?? json['totalChars']),
-        timeTakenSeconds: _toInt(json['time_taken_seconds'] ?? json['timeTakenSeconds']),
-        createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
+        correctChars: _toInt(json['correctChars']),
+        totalChars: _toInt(json['totalChars']),
+        timeTakenSeconds: _toInt(json['timeTakenSeconds']),
+        createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
       );
 }
 

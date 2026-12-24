@@ -22,8 +22,8 @@ class LearnQuestionAnswerBlankResultModel {
       position: _toInt(json['position']),
       answer: json['answer']?.toString() ?? '',
       transcript: json['transcript']?.toString(),
-      audioStartTime: _toDoubleOrNull(json['audio_start_time'] ?? json['audioStartTime']),
-      audioEndTime: _toDoubleOrNull(json['audio_end_time'] ?? json['audioEndTime']),
+      audioStartTime: _toDoubleOrNull(json['audioStartTime']),
+      audioEndTime: _toDoubleOrNull(json['audioEndTime']),
       positions: sectionEvidencePositionsFromJson(json['positions']),
     );
   }
@@ -75,23 +75,23 @@ class LearnQuestionAnswerResultModel {
   });
 
   factory LearnQuestionAnswerResultModel.fromJson(Map<String, dynamic> json) {
-    final isCorrectValue = json['isCorrect'] ?? json['is_correct'];
+    final isCorrectValue = json['isCorrect'];
     return LearnQuestionAnswerResultModel(
       id: json['id']?.toString() ?? '',
-      userId: json['user_id']?.toString() ?? '',
-      questionId: (json['questionId'] ?? json['question_id'])?.toString() ?? '',
+      userId: json['userId']?.toString() ?? '',
+      questionId: (json['questionId'])?.toString() ?? '',
       success: _toBool(json['success'], fallback: true),
       error: _nullableText(json['error']),
-      answerId: _nullableText(json['answer_id']),
+      answerId: _nullableText(json['answerId']),
       correctAnswerIds: _extractIds(json),
-      userInputText: _nullableText(json['user_input_text']),
-      userAudioId: _nullableText(json['user_audio_id']),
-      userBlankAnswers: _extractBlankAnswers(json['user_blank_answers']),
+      userInputText: _nullableText(json['userInputText']),
+      userAudioId: _nullableText(json['userAudioId']),
+      userBlankAnswers: _extractBlankAnswers(json['userBlankAnswers']),
       correctBlankAnswers:
-          _extractBlankAnswers(json['correct_blank_answers'] ?? json['correctBlankAnswers']),
+          _extractBlankAnswers(json['correctBlankAnswers']),
       isCorrect: _toBoolOrNull(isCorrectValue),
-      aiFeedback: _nullableText(json['ai_feedback']),
-      createdAt: json['created_at']?.toString() ?? '',
+      aiFeedback: _nullableText(json['aiFeedback']),
+      createdAt: json['createdAt']?.toString() ?? '',
     );
   }
 
@@ -120,11 +120,8 @@ class LearnQuestionAnswerResultModel {
 
   static List<String> _extractIds(Map<String, dynamic> json) {
     const keys = [
-      'correct_answer_ids',
       'correctAnswerIds',
-      'correct_answers',
       'correctAnswers',
-      'correct_answer_id',
       'correctAnswerId',
     ];
     final ids = <String>[];
@@ -133,7 +130,7 @@ class LearnQuestionAnswerResultModel {
       if (value is List) {
         ids.addAll(value.map((item) {
           if (item is Map<String, dynamic>) {
-            return item['id']?.toString() ?? item['answer_id']?.toString() ?? '';
+            return item['id']?.toString() ?? item['answerId']?.toString() ?? '';
           }
           return item?.toString() ?? '';
         }).where((id) => id.isNotEmpty));

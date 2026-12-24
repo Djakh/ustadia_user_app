@@ -19,10 +19,10 @@ class PracticeListenTapOptionModel {
       PracticeListenTapOptionModel(
         id: json['id']?.toString() ?? '',
         listenTapQuestionId:
-            (json['listenTapQuestionId'] ?? json['listen_tap_question_id'])?.toString() ?? '',
+            (json['listenTapQuestionId'])?.toString() ?? '',
         word: (json['word'] ?? json['text'])?.toString() ?? '',
-        isCorrect: _toBool(json['isCorrect'] ?? json['is_correct']),
-        order: _toInt(json['order'] ?? json['orderIndex'] ?? json['order_index']),
+        isCorrect: _toBool(json['isCorrect']),
+        order: _toInt(json['order'] ?? json['orderIndex']),
       );
 }
 
@@ -54,9 +54,9 @@ class PracticeListenTapQuestionModel {
     options.sort((a, b) => a.order.compareTo(b.order));
     return PracticeListenTapQuestionModel(
       id: json['id']?.toString() ?? '',
-      listenTapId: (json['listenTapId'] ?? json['listen_tap_id'])?.toString() ?? '',
-      audioId: (json['audioId'] ?? json['audio_id'])?.toString() ?? '',
-      order: _toInt(json['order'] ?? json['orderIndex'] ?? json['order_index']),
+      listenTapId: (json['listenTapId'])?.toString() ?? '',
+      audioId: (json['audioId'])?.toString() ?? '',
+      order: _toInt(json['order'] ?? json['orderIndex']),
       options: options,
       audio: LearnAudioFileModel.fromDynamic(json['audio']),
     );
@@ -90,7 +90,6 @@ class PracticeListenTapSetModel {
     final questions = _listFromAny(json, const [
           'questions',
           'listenTapQuestions',
-          'listen_tap_questions',
         ])
             ?.whereType<Map<String, dynamic>>()
             .map(PracticeListenTapQuestionModel.fromJson)
@@ -102,11 +101,11 @@ class PracticeListenTapSetModel {
       title: json['title']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
       difficulty: json['difficulty']?.toString(),
-      isPublic: _toBool(json['isPublic'] ?? json['is_public']),
-      isPublished: _toBool(json['isPublished'] ?? json['is_published']),
+      isPublic: _toBool(json['isPublic']),
+      isPublished: _toBool(json['isPublished']),
       totalQuestions:
-          _toInt(json['totalQuestions'] ?? json['total_questions'], fallback: questions.length),
-      answeredQuestions: _toInt(json['answeredQuestions'] ?? json['answered_questions']),
+          _toInt(json['totalQuestions'], fallback: questions.length),
+      answeredQuestions: _toInt(json['answeredQuestions']),
       questions: questions,
     );
   }

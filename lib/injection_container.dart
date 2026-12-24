@@ -56,7 +56,14 @@ import 'package:ustadia_user_app/features/notifications/presentation/bloc/notifi
 import 'package:ustadia_user_app/features/practice/data/datasources/practice_remote_data_source.dart';
 import 'package:ustadia_user_app/features/practice/data/datasources/word_rain_remote_data_source.dart';
 import 'package:ustadia_user_app/features/practice/data/datasources/word_rain_words_source.dart';
+import 'package:ustadia_user_app/features/practice/data/datasources/ielts_mock_remote_data_source.dart';
+import 'package:ustadia_user_app/features/practice/data/models/ielts_mock_models.dart';
+import 'package:ustadia_user_app/features/practice/data/services/speaking_mock_audio.dart';
 import 'package:ustadia_user_app/features/practice/data/services/word_rain_sync.dart';
+import 'package:ustadia_user_app/features/practice/presentation/cubit/ielts_mock/ielts_mock_result_cubit.dart';
+import 'package:ustadia_user_app/features/practice/presentation/cubit/speaking_mock/speaking_mock_task_cubit.dart';
+import 'package:ustadia_user_app/features/practice/presentation/cubit/writing_mock/writing_mock_task_cubit.dart';
+import 'package:ustadia_user_app/features/practice/presentation/cubit/ielts_mock/ielts_mock_tests_cubit.dart';
 import 'package:ustadia_user_app/features/practice/presentation/bloc/monkey_type_practices_bloc/monkey_type_practices_bloc.dart';
 import 'package:ustadia_user_app/features/practice/presentation/bloc/monkey_type_session_bloc/monkey_type_session_bloc.dart';
 import 'package:ustadia_user_app/features/practice/presentation/bloc/practice_flashcard_sets_bloc/practice_flashcard_sets_bloc.dart';
@@ -95,8 +102,8 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<TutorialStorageService>(() => TutorialStorageService(prefs: sl()));
   sl.registerLazySingleton<AuthLocalDataSource>(() => AuthLocalDataSource(prefs: sl()));
   sl.registerLazySingleton<SubscriptionExpiredHandler>(() => SubscriptionExpiredHandler(
-      openPaywall: () => appRouter.push(subscriptionRoute,
-          extra: const SubscriptionPageParams(isExpired: true)),
+      openPaywall: (expired) => appRouter.push(subscriptionRoute,
+          extra: SubscriptionPageParams(isExpired: expired)),
       currentPath: () => appRouter.routerDelegate.currentConfiguration.uri.path,
       ignoredPaths: const {splashRoute, onboardingRoute, loginRoute, otpRoute, signUpRoute}));
   sl.registerLazySingleton<Dio>(createApiDio);
@@ -186,6 +193,20 @@ Future<void> initDependencies() async {
   sl.registerFactory(
       () => MonkeyTypeSessionBloc(practiceRemoteDataSource: sl(), profileStatisticsStore: sl()));
 
+  // Features - Writing mock and Speaking mock (IELTS system practice)
+  sl.registerLazySingleton<IeltsMockRemoteDataSource>(
+      () => IeltsMockRemoteDataSource(dio: sl<AuthRemoteDataSource>().dio));
+  sl.registerFactoryParam<IeltsMockTestsCubit, IeltsMockPart, void>(
+      (part, _) => IeltsMockTestsCubit(remote: sl(), part: part));
+  sl.registerFactory<SpeakingMockExaminer>(() => DeviceSpeakingMockExaminer());
+  sl.registerFactory<SpeakingMockRecorder>(() => DeviceSpeakingMockRecorder());
+  sl.registerFactoryParam<SpeakingMockTaskCubit, IeltsMockTaskRef, void>((ref, _) =>
+      SpeakingMockTaskCubit(remote: sl(), examiner: sl(), recorder: sl(), ref: ref));
+  sl.registerFactoryParam<WritingMockTaskCubit, IeltsMockTaskRef, void>(
+      (ref, _) => WritingMockTaskCubit(remote: sl(), ref: ref));
+  sl.registerFactoryParam<IeltsMockResultCubit, IeltsMockSubmission, void>(
+      (submission, _) => IeltsMockResultCubit(remote: sl(), submission: submission));
+
   // Features - Word Rain (offline game; words come from the shipped word bank)
   sl.registerLazySingleton<WordRainWordsSource>(() => WordRainWordsSource(
       preferences: sl(), fetchRemote: () => sl<WordRainRemoteDataSource>().fetchWords()));
@@ -263,6 +284,8 @@ Future<void> initDependencies() async {
 
 Dio createApiDio() => DioClient.create(
     baseUrl: apiBaseUrl,
+    // Backend API v2: requests go to /v2/... (see core/network/api_v2.dart).
+    apiV2: true,
     accessTokenGetter: () => sl<AuthLocalDataSource>().getAccessToken(),
     onUnauthorized: () => SessionLogoutService.logout(
         authLocalDataSource: sl<AuthLocalDataSource>(),
@@ -270,7 +293,7 @@ Dio createApiDio() => DioClient.create(
             sl.isRegistered<UserRemoteDataSource>() ? sl<UserRemoteDataSource>() : null,
         unregisterDevice: false,
         resetSessionData: resetTeacherScopedData),
-    onSubscriptionExpired: () => sl<SubscriptionExpiredHandler>().handle());
+    onSubscriptionExpired: (expired) => sl<SubscriptionExpiredHandler>().handle(expired));
 
 Future<void> resetTeacherScopedData() async {
   await DioClient.clearCache();

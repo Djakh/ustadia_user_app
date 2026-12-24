@@ -9,7 +9,7 @@ void main() {
       'id': 'mock-1',
       'title': 'Mock',
       'description': 'Mock description',
-      'time_limit_minutes': 60,
+      'timeLimitMinutes': 60,
       'assignment': {'attempt': null, 'finished': false}
     });
 
@@ -20,10 +20,10 @@ void main() {
       'id': 'mock-2',
       'title': 'Mock',
       'description': 'Mock description',
-      'time_limit_minutes': 60,
+      'timeLimitMinutes': 60,
       'assignment': {
         'finished': false,
-        'attempt': {'id': 'attempt-1', 'is_started': true, 'is_finished': false}
+        'attempt': {'id': 'attempt-1', 'isStarted': true, 'isFinished': false}
       }
     });
 
@@ -34,11 +34,11 @@ void main() {
       'id': 'mock-3',
       'title': 'Mock',
       'description': 'Mock description',
-      'time_limit_minutes': 60,
-      'time_remaining_seconds': 90,
+      'timeLimitMinutes': 60,
+      'timeRemainingSeconds': 90,
       'assignment': {
         'finished': false,
-        'attempt': {'id': 'attempt-2', 'is_started': true, 'is_finished': false}
+        'attempt': {'id': 'attempt-2', 'isStarted': true, 'isFinished': false}
       }
     });
 

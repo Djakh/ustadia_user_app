@@ -14,12 +14,11 @@ class ReelUploadModel {
   });
 
   factory ReelUploadModel.fromJson(Map<String, dynamic> json) => ReelUploadModel(
-        id: json['id']?.toString() ?? json['upload_id']?.toString() ?? '',
+        id: json['id']?.toString() ?? json['uploadId']?.toString() ?? '',
         url: json['url']?.toString() ??
-            json['file_url']?.toString() ??
             json['fileUrl']?.toString() ??
             '',
-        path: json['path']?.toString() ?? json['file_path']?.toString() ?? '',
+        path: json['path']?.toString() ?? json['filePath']?.toString() ?? '',
         mimetype: json['mimetype']?.toString() ?? json['mimeType']?.toString() ?? '',
         filename: json['filename']?.toString() ?? json['originalName']?.toString() ?? '',
       );
@@ -41,14 +40,14 @@ class ReelAuthorModel {
   });
 
   factory ReelAuthorModel.fromJson(Map<String, dynamic> json) {
-    final profilePicture = json['profilePicture'] ?? json['profile_picture'];
+    final profilePicture = json['profilePicture'];
     final profilePictureUrl = profilePicture is Map
         ? profilePicture['url']?.toString() ?? ''
         : profilePicture?.toString() ?? json['profilePictureUrl']?.toString() ?? '';
     return ReelAuthorModel(
       id: json['id']?.toString() ?? '',
-      firstName: json['firstName']?.toString() ?? json['first_name']?.toString() ?? '',
-      lastName: json['lastName']?.toString() ?? json['last_name']?.toString() ?? '',
+      firstName: json['firstName']?.toString() ?? '',
+      lastName: json['lastName']?.toString() ?? '',
       profilePictureUrl: profilePictureUrl,
     );
   }
@@ -79,9 +78,9 @@ class ReelCommentModel {
   factory ReelCommentModel.fromJson(Map<String, dynamic> json) => ReelCommentModel(
         id: json['id']?.toString() ?? '',
         text: json['text']?.toString() ?? '',
-        createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
+        createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
         parentCommentId:
-            json['parent_comment_id']?.toString() ?? json['parentCommentId']?.toString() ?? '',
+            json['parentCommentId']?.toString() ?? '',
         author: _mapFrom(json['author'] ?? json['user']) == null
             ? null
             : ReelAuthorModel.fromJson(_mapFrom(json['author'] ?? json['user'])!),
@@ -124,14 +123,14 @@ class ReelPostModel {
   });
 
   factory ReelPostModel.fromJson(Map<String, dynamic> json) {
-    final mediaJson = _mapFrom(json['mediaUpload'] ?? json['media_upload'] ?? json['media']);
-    final imageItems = _listFrom(json['images'] ?? json['imageUploads'] ?? json['image_uploads']);
+    final mediaJson = _mapFrom(json['mediaUpload'] ?? json['media']);
+    final imageItems = _listFrom(json['images'] ?? json['imageUploads']);
     final comments = _listFrom(json['comments'])
         .whereType<Map<String, dynamic>>()
         .map(ReelCommentModel.fromJson)
         .toList();
     final commentsCount = _intFrom(
-      json['comments_count'] ?? json['commentsCount'],
+      json['commentsCount'],
       fallback: comments.length,
     );
     return ReelPostModel(
@@ -139,11 +138,11 @@ class ReelPostModel {
       type: json['type']?.toString() ?? 'video',
       title: json['title']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
-      viewsCount: _intFrom(json['views_count'] ?? json['viewsCount']),
-      likesCount: _intFrom(json['likes_count'] ?? json['likesCount']),
+      viewsCount: _intFrom(json['viewsCount']),
+      likesCount: _intFrom(json['likesCount']),
       commentsCount: commentsCount,
-      isLiked: _boolFrom(json['is_liked'] ?? json['isLiked'] ?? json['liked']),
-      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
+      isLiked: _boolFrom(json['isLiked'] ?? json['liked']),
+      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
       author: _mapFrom(json['author'] ?? json['user']) == null
           ? null
           : ReelAuthorModel.fromJson(_mapFrom(json['author'] ?? json['user'])!),

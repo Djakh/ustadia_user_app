@@ -64,7 +64,7 @@ class _SplashPageState extends State<SplashPage> {
         return;
       }
       // Still signed in: the dashboard retries and the 402 opens the paywall there.
-      if (DioErrorMessage.isSubscriptionExpiredMessage(state.errorMessage)) {
+      if (DioErrorMessage.isPaywallMessage(state.errorMessage)) {
         goToDashboard();
         return;
       }

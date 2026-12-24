@@ -19,8 +19,8 @@ void main() {
     expect(requestedUris.map((uri) => uri.origin),
         everyElement('https://backend.ustadia.findecor.io'));
     expect(requestedUris.map((uri) => uri.path), [
-      '/student/ielts-mocks',
-      '/student/ielts-mocks/mock-1/generate-temp-token',
+      '/students/ielts-mocks',
+      '/students/ielts-mocks/mock-1/generate-temp-token',
     ]);
   });
 
@@ -29,16 +29,16 @@ void main() {
 
     final sectionData = dataSource.sectionStartData({
       'data': {
-        'section': {'id': 'section-1', 'type': 'listening', 'title': 'Listening', 'order_index': 1},
+        'section': {'id': 'section-1', 'type': 'listening', 'title': 'Listening', 'orderIndex': 1},
         'questions': [
-          {'id': 'question-1', 'type': 'fill-blank', 'order_index': 1}
+          {'id': 'question-1', 'type': 'fill-blank', 'orderIndex': 1}
         ],
         'audio': {
           'id': 'audio-1',
           'url': '/uploads/audio/mock-listening.mp3',
           'filename': 'mock-listening.mp3'
         },
-        'time_remaining_seconds': 1200
+        'timeRemainingSeconds': 1200
       }
     });
 
@@ -57,7 +57,7 @@ void main() {
       'id': 'section-1',
       'type': 'listening',
       'title': 'Listening',
-      'audio_url': '/uploads/audio/direct.mp3'
+      'audioUrl': '/uploads/audio/direct.mp3'
     });
 
     expect(section.audioFile?.url, '/uploads/audio/direct.mp3');

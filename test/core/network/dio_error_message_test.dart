@@ -75,5 +75,25 @@ void main() {
       expect(message, DioErrorMessage.subscriptionExpiredMessage);
       expect(DioErrorMessage.isSubscriptionExpiredMessage(message), isTrue);
     });
+
+    test('a student who never had a plan gets the paywall too, with its own message', () {
+      Response<dynamic> response(Object? data) => Response(
+          requestOptions: RequestOptions(path: '/students/sections'), statusCode: 402, data: data);
+      final required = response({'statusCode': 402, 'code': 'SUBSCRIPTION_REQUIRED'});
+
+      expect(DioErrorMessage.isPaywallResponse(required), isTrue);
+      expect(DioErrorMessage.isSubscriptionExpiredResponse(required), isFalse);
+      expect(DioErrorMessage.isPaywallResponse(response({'code': 'SUBSCRIPTION_EXPIRED'})), isTrue);
+      expect(DioErrorMessage.isPaywallResponse(response({'code': 'OTHER'})), isFalse);
+
+      final message = DioErrorMessage.from(DioException(
+          requestOptions: required.requestOptions,
+          response: required,
+          type: DioExceptionType.badResponse));
+      expect(message, DioErrorMessage.subscriptionRequiredMessage);
+      expect(DioErrorMessage.isPaywallMessage(message), isTrue);
+      expect(DioErrorMessage.isPaywallMessage(DioErrorMessage.subscriptionExpiredMessage), isTrue);
+      expect(DioErrorMessage.isPaywallMessage('Invalid password'), isFalse);
+    });
   });
 }

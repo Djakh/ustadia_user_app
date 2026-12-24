@@ -18,10 +18,10 @@ class CurrentUnitLessonModel {
   factory CurrentUnitLessonModel.fromJson(Map<String, dynamic> json) => CurrentUnitLessonModel(
         id: json['id']?.toString() ?? '',
         name: json['name']?.toString() ?? '',
-        orderIndex: json['order_index'] is int ? json['order_index'] as int : 0,
+        orderIndex: json['orderIndex'] is int ? json['orderIndex'] as int : 0,
         isPublic: json['isPublic'] == true,
         isPublished: json['isPublished'] == true,
-        teacherId: json['teacher_id']?.toString() ?? '',
+        teacherId: json['teacherId']?.toString() ?? '',
       );
 
   const CurrentUnitLessonModel.empty()
@@ -64,7 +64,7 @@ class CurrentUnitModel {
     return CurrentUnitModel(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
-      orderIndex: json['order_index'] is int ? json['order_index'] as int : 0,
+      orderIndex: json['orderIndex'] is int ? json['orderIndex'] as int : 0,
       totalSections: totalSections,
       completedSections: completedSections,
       completionPercentage: (json['completionPercentage'] is num)

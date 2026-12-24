@@ -71,13 +71,13 @@ Map<String, dynamic> planJson(
       'description': description,
       'price': price,
       'currency': 'UZS',
-      'duration_days': durationDays,
-      'is_lifetime': isLifetime,
+      'durationDays': durationDays,
+      'isLifetime': isLifetime,
       'features': features,
-      'sort_order': sortOrder,
-      'is_active': true,
-      'created_at': '2026-09-07T04:30:37.009Z',
-      'updated_at': '2026-10-09T09:47:36.506Z',
+      'sortOrder': sortOrder,
+      'isActive': true,
+      'createdAt': '2026-09-07T04:30:37.009Z',
+      'updatedAt': '2026-10-09T09:47:36.506Z',
     };
 
 List<Map<String, dynamic>> prodPlans() => [
@@ -113,23 +113,23 @@ Map<String, dynamic> notSubscribedJson() => meJson(isSubscribed: false);
 
 Map<String, dynamic> purchaseJson({String planId = standardPlanId}) => {
       'id': orderId,
-      'external_id': 'plan-user-1760000000',
-      'plan_id': planId,
-      'order_id': 'order-1',
-      'payment_id': null,
+      'externalId': 'plan-user-1760000000',
+      'planId': planId,
+      'orderId': 'order-1',
+      'paymentId': null,
       'provider': 'paylov',
       'amount': '36000',
       'state': '1',
-      'checkout_url': 'https://my.paylov.uz/checkout/abc',
-      'return_url': 'https://students.ustadia.com/plans/return',
+      'checkoutUrl': 'https://my.paylov.uz/checkout/abc',
+      'returnUrl': 'https://students.ustadia.com/plans/return',
     };
 
 Map<String, dynamic> orderJson(String state) => {
       'id': orderId,
-      'plan_id': standardPlanId,
+      'planId': standardPlanId,
       'provider': 'paylov',
       'amount': '36000',
-      'fee_amount': '360',
-      'paid_amount': '36360',
+      'feeAmount': '360',
+      'paidAmount': '36360',
       'state': state,
     };

@@ -65,7 +65,7 @@ class UserRemoteDataSource {
   Future<SwapTeacherResponse> swapTeacher({required String? teacherId}) async {
     final normalizedTeacherId = teacherId == null || teacherId.isEmpty ? null : teacherId;
     final response =
-        await dio.post('/students/swap-teacher', data: {'teacher_id': normalizedTeacherId});
+        await dio.post('/students/swap-teacher', data: {'teacherId': normalizedTeacherId});
     final data = response.data as Map<String, dynamic>;
     return SwapTeacherResponse.fromJson(data);
   }
@@ -74,13 +74,12 @@ class UserRemoteDataSource {
     await dio.post('/users/devices', data: {'token': token, 'deviceType': deviceType});
   }
 
+  /// `deviceType` is kept for callers; the backend only needs the token.
   Future<void> unregisterDevice(
       {String? token, String? deviceType, bool skipUnauthorizedLogout = false}) async {
-    final data = <String, dynamic>{};
-    if (token != null && token.isNotEmpty) data['token'] = token;
-    if (deviceType != null && deviceType.isNotEmpty) data['deviceType'] = deviceType;
-    await dio.delete('/users/devices',
-        data: data.isEmpty ? null : data,
+    // Without a token there is nothing to remove (the backend did nothing either).
+    if (token == null || token.isEmpty) return;
+    await dio.delete('/users/devices/${Uri.encodeComponent(token)}',
         options: Options(extra: {'skipUnauthorizedLogout': skipUnauthorizedLogout}));
   }
 }

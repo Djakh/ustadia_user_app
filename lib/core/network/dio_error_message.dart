@@ -7,11 +7,14 @@ class DioErrorMessage {
   static const accountNotFoundMessage = 'Account not found';
   static const subscriptionExpiredMessage = 'Your subscription has expired';
   static const subscriptionExpiredCode = 'SUBSCRIPTION_EXPIRED';
+  static const subscriptionRequiredMessage = 'A subscription is required to continue';
+  static const subscriptionRequiredCode = 'SUBSCRIPTION_REQUIRED';
 
   static String from(DioException error) {
     final data = error.response?.data;
     if (_isDeletedAccountResponse(error, data)) return accountNotFoundMessage;
     if (isSubscriptionExpiredResponse(error.response)) return subscriptionExpiredMessage;
+    if (isPaywallResponse(error.response)) return subscriptionRequiredMessage;
     if (data is Map && data['message'] != null) return data['message'].toString();
     if (error.type == DioExceptionType.connectionError ||
         error.type == DioExceptionType.connectionTimeout ||
@@ -49,16 +52,31 @@ class DioErrorMessage {
     return data?.toString().toLowerCase().trim() ?? '';
   }
 
-  /// Backend gate for paid content: `402 { "code": "SUBSCRIPTION_EXPIRED" }`.
-  static bool isSubscriptionExpiredResponse(Response<dynamic>? response) {
+  /// Backend gate for paid content: `402 { "code": "SUBSCRIPTION_EXPIRED" }` when
+  /// the student's plan ended, `402 { "code": "SUBSCRIPTION_REQUIRED" }` when they
+  /// never had one. Both open the paywall.
+  static bool isPaywallResponse(Response<dynamic>? response) {
+    final code = _paywallCode(response);
+    return code == subscriptionExpiredCode || code == subscriptionRequiredCode;
+  }
+
+  /// Only the `SUBSCRIPTION_EXPIRED` variant of [isPaywallResponse].
+  static bool isSubscriptionExpiredResponse(Response<dynamic>? response) =>
+      _paywallCode(response) == subscriptionExpiredCode;
+
+  static String? _paywallCode(Response<dynamic>? response) {
     final data = response?.data;
-    return response?.statusCode == 402 &&
-        data is Map &&
-        data['code']?.toString() == subscriptionExpiredCode;
+    if (response?.statusCode != 402 || data is! Map) return null;
+    return data['code']?.toString();
   }
 
   static bool isSubscriptionExpiredMessage(String? message) =>
       message != null && message.trim() == subscriptionExpiredMessage;
+
+  /// The message [from] gives for either paywall response.
+  static bool isPaywallMessage(String? message) =>
+      message != null &&
+      (message.trim() == subscriptionExpiredMessage || message.trim() == subscriptionRequiredMessage);
 
   static bool isConnectionMessage(String? message) =>
       message != null && message.trim() == noInternetMessage;

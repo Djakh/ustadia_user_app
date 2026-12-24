@@ -6,9 +6,9 @@ void main() {
     final profile = UserProfileModel.fromJson({
       'id': 'user-1',
       'roles': ['user'],
-      'social_permissions': {
-        'can_submit_ielts_writing': false,
-        'can_upload_public_avatar': true,
+      'socialPermissions': {
+        'canSubmitIeltsWriting': false,
+        'canUploadPublicAvatar': true,
       },
     });
 

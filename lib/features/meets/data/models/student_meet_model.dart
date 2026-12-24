@@ -63,22 +63,22 @@ class StudentMeetModel {
 
   factory StudentMeetModel.fromJson(Map<String, dynamic> json) => StudentMeetModel(
       id: json['id']?.toString() ?? '',
-      teacherId: json['teacher_id']?.toString() ?? '',
+      teacherId: json['teacherId']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
       link: json['link']?.toString() ?? '',
-      scheduledAt: DateTime.tryParse(json['scheduled_at']?.toString() ?? ''),
+      scheduledAt: DateTime.tryParse(json['scheduledAt']?.toString() ?? ''),
       type: json['type']?.toString() ?? '',
-      studentId: json['student_id']?.toString(),
-      classId: json['class_id']?.toString(),
+      studentId: json['studentId']?.toString(),
+      classId: json['classId']?.toString(),
       teacher: json['teacher'] is Map<String, dynamic>
           ? StudentMeetTeacherModel.fromJson(json['teacher'] as Map<String, dynamic>)
           : null,
       meetClass: json['class'] is Map<String, dynamic>
           ? StudentMeetClassModel.fromJson(json['class'] as Map<String, dynamic>)
           : null,
-      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
-      updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? ''));
+      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
+      updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? ''));
 
   bool isActual(DateTime now) => scheduledAt?.isAfter(now) ?? false;
 
