@@ -5,7 +5,7 @@ import 'package:ustadia_user_app/assets/themes/style.dart';
 import 'package:ustadia_user_app/core/extensions/build_context_extension.dart';
 import 'package:ustadia_user_app/core/widgets/boxes/primary_box.dart';
 import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
-import 'package:ustadia_user_app/core/widgets/connection/reload_conntection_button.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/core/widgets/loading/shimmer_list.dart';
 import 'package:ustadia_user_app/features/practice/data/models/ielts_mock_models.dart';
 import 'package:ustadia_user_app/features/practice/presentation/cubit/ielts_mock/ielts_mock_tests_cubit.dart';
@@ -106,9 +106,7 @@ class _IeltsMockTestsPageState extends State<IeltsMockTestsPage> {
   Widget content(BuildContext context, IeltsMockTestsState state) {
     if (state.series.isNotEmpty) return list(context, state);
     if (state.status.isError) {
-      return Padding(
-          padding: const EdgeInsets.only(top: 80),
-          child: ReloadConntectionButton(onReloadConnection: cubit.load));
+      return LoadErrorView(onRetry: cubit.load);
     }
     if (state.status.isSuccess) {
       return Padding(

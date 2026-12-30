@@ -101,6 +101,8 @@ class LearnUnitsPageState extends State<LearnUnitsPage> {
         isEmpty: (units) => units.isEmpty,
         keepDataOnLoading: false,
         empty: Center(child: Text('No units found'.tr())),
+        onRetry: () =>
+            unitsBloc.add(LearnUnitsRequested(lessonId: widget.learnLessonModel.id)),
         loading: const Column(children: [
           SizedBox(height: 24),
           ShimmerList(

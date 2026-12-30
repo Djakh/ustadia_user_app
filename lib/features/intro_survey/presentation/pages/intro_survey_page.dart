@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ustadia_user_app/core/enums/status.dart';
 import 'package:ustadia_user_app/core/extensions/build_context_extension.dart';
 import 'package:ustadia_user_app/core/widgets/buttons/button.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/core/widgets/loading/primary_circular_progress_indicator.dart';
 import 'package:ustadia_user_app/features/common/presentation/bloc/user_bloc/user_bloc.dart';
 import 'package:ustadia_user_app/features/common/presentation/bloc/user_bloc/user_event.dart';
@@ -274,7 +275,9 @@ class IntroSurveyPageState extends State<IntroSurveyPage> {
       return const PrimaryLoadingIndicator();
     }
     if (state.status == Status.error) {
-      return buildErrorState(state.errorMessage ?? 'Failed to load questions');
+      return LoadErrorView(
+          message: state.errorMessage ?? 'Failed to load questions',
+          onRetry: () => introSurveyBloc.add(const IntroSurveyRequested()));
     }
     final questions = filteredQuestions(state.questions, userState);
     if (state.questions.isEmpty) {

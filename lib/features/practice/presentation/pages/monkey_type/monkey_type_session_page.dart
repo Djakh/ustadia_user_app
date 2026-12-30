@@ -585,6 +585,8 @@ class _MonkeyTypeSessionPageState extends State<MonkeyTypeSessionPage> {
           keepDataOnLoading: false,
           loading: const PrimaryLoadingIndicator(height: 30, width: 30),
           empty: Center(child: Text('No texts found'.tr())),
+          onRetry: () =>
+              sessionBloc.add(MonkeyTypeTextsRequested(practiceId: widget.practice.id)),
           builder: (context, texts) => sessionView(context, texts, sessionBloc.state));
 
   @override

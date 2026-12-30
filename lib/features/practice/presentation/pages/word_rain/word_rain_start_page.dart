@@ -6,6 +6,7 @@ import 'package:ustadia_user_app/core/extensions/build_context_extension.dart';
 import 'package:ustadia_user_app/core/widgets/boxes/primary_box.dart';
 import 'package:ustadia_user_app/core/widgets/buttons/button.dart';
 import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/features/practice/data/datasources/word_rain_words_source.dart';
 import 'package:ustadia_user_app/features/practice/data/models/word_rain_word.dart';
 import 'package:ustadia_user_app/features/practice/data/services/word_rain_engine.dart';
@@ -196,19 +197,7 @@ class WordRainStartPageState extends State<WordRainStartPage> {
         ],
       );
 
-  Widget get error => Center(
-        child: Padding(
-          padding: const EdgeInsets.only(top: 120),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Could not load words'.tr(), style: Style.bodyw5(context)),
-              const SizedBox(height: 12),
-              Button.border(onTap: retry, text: 'Try again'.tr()),
-            ],
-          ),
-        ),
-      );
+  Widget get error => LoadErrorView(message: 'Could not load words', onRetry: retry);
 
   @override
   Widget build(BuildContext context) => Scaffold(

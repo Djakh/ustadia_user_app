@@ -6,7 +6,7 @@ import 'package:ustadia_user_app/core/extensions/build_context_extension.dart';
 import 'package:ustadia_user_app/core/widgets/boxes/primary_box.dart';
 import 'package:ustadia_user_app/core/widgets/buttons/button.dart';
 import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
-import 'package:ustadia_user_app/core/widgets/connection/reload_conntection_button.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/core/widgets/loading/primary_circular_progress_indicator.dart';
 import 'package:ustadia_user_app/features/practice/data/models/ielts_mock_models.dart';
 import 'package:ustadia_user_app/features/practice/data/models/speaking_mock_models.dart';
@@ -161,9 +161,7 @@ class _SpeakingMockTaskPageState extends State<SpeakingMockTaskPage> with Widget
   Widget content(BuildContext context, SpeakingMockTaskState state) {
     if (state.status.isSuccess) return taskView(context, state);
     if (state.status.isError) {
-      return Padding(
-          padding: const EdgeInsets.only(top: 80),
-          child: ReloadConntectionButton(onReloadConnection: cubit.load));
+      return LoadErrorView(onRetry: cubit.load);
     }
     return const Center(child: PrimaryLoadingIndicator());
   }

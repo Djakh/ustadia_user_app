@@ -16,7 +16,7 @@ class TutorialMascot extends StatelessWidget {
           child: Lottie.asset(assetPath,
               fit: BoxFit.contain,
               repeat: true,
-              animate: true,
+              animate: !MediaQuery.disableAnimationsOf(context),
               errorBuilder: (context, error, stackTrace) => PencilMascotFallback(size: size))));
 
   String get assetPath => switch (mood) {

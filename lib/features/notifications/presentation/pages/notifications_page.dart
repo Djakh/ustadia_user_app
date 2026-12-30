@@ -214,6 +214,7 @@ class _NotificationsPageState extends State<NotificationsPage> with FormatDateMi
           data: (s) => s.notifications,
           isEmpty: (items) => items.isEmpty,
           empty: emptyState(context),
+          onRetry: () => notificationsBloc.add(const NotificationsRequested()),
           builder: (context, items) => listView(context, items));
 
   @override

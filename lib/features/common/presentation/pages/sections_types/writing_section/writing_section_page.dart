@@ -11,7 +11,7 @@ import 'package:ustadia_user_app/core/tutorial/tutorial_models.dart';
 import 'package:ustadia_user_app/core/tutorial/tutorial_presets.dart';
 import 'package:ustadia_user_app/core/widgets/buttons/button.dart';
 import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
-import 'package:ustadia_user_app/core/widgets/connection/reload_conntection_button.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/core/widgets/inputs/input_field.dart';
 import 'package:ustadia_user_app/core/widgets/loading/primary_circular_progress_indicator.dart';
 import 'package:ustadia_user_app/core/widgets/text/html_text.dart';
@@ -340,13 +340,13 @@ class WritingSectionPageState extends State<WritingSectionPage> {
               sectionDetailModel: state.detail!, onTapContinue: showMethodSheet);
         if (state.status.isLoading) return const PrimaryLoadingIndicator();
 
-        return ReloadConntectionButton(onReloadConnection: getSectionDetails);
+        return LoadErrorView(onRetry: getSectionDetails);
       });
 
   Widget bodyChecker(SectionDetailState detailState) {
     if (isReloadingAfterRedo) {
       if (detailState.status.isError) {
-        return Center(child: ReloadConntectionButton(onReloadConnection: getSectionDetails));
+        return LoadErrorView(onRetry: getSectionDetails);
       }
       if (!detailState.status.isSuccess ||
           detailState.detail == null ||

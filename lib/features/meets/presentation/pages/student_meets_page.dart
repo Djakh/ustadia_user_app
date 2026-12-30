@@ -201,6 +201,7 @@ class StudentMeetsPageState extends State<StudentMeetsPage> {
               padding: Style.paddingPrimary,
               borderRadius: Style.border20),
           empty: emptyState(context, isActualTab),
+          onRetry: () => meetsBloc.add(const StudentMeetsRequested()),
           builder: (context, meets) => tabsPageView(context, meetsBloc.state));
 
   Widget body(BuildContext context) => Column(children: [

@@ -8,6 +8,7 @@ import 'package:ustadia_user_app/core/extensions/build_context_extension.dart';
 import 'package:ustadia_user_app/core/services/subscription_expired_handler.dart';
 import 'package:ustadia_user_app/core/widgets/buttons/button.dart';
 import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/core/widgets/content_checkers/primary_content_checker.dart';
 import 'package:ustadia_user_app/core/widgets/loading/shimmer_list.dart';
 import 'package:ustadia_user_app/features/billing/data/models/billing_amount.dart';
@@ -263,18 +264,8 @@ class SubscriptionPageState extends State<SubscriptionPage> {
                 : payButton(context, state)));
   }
 
-  Widget errorView(String message) => Center(
-      child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(message.tr(),
-                textAlign: TextAlign.center,
-                style: Style.small3w4(context, color: TextColorRole.greyColor)),
-            const SizedBox(height: 8),
-            Button.text(
-                onTap: () => subscriptionBloc.add(const SubscriptionRequested()),
-                text: 'Reload'.tr())
-          ])));
+  Widget errorView(String message) => LoadErrorView(
+      message: message, onRetry: () => subscriptionBloc.add(const SubscriptionRequested()));
 
   Widget body(BuildContext context) =>
       BlocStatusView<SubscriptionBloc, SubscriptionState, SubscriptionState>(

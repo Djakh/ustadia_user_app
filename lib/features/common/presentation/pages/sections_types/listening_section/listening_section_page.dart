@@ -7,7 +7,7 @@ import 'package:ustadia_user_app/core/tutorial/guided_tutorial_page.dart';
 import 'package:ustadia_user_app/core/tutorial/tutorial_models.dart';
 import 'package:ustadia_user_app/core/tutorial/tutorial_presets.dart';
 import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
-import 'package:ustadia_user_app/core/widgets/connection/reload_conntection_button.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/core/widgets/loading/primary_circular_progress_indicator.dart';
 import 'package:ustadia_user_app/features/common/data/models/section_model/section_model.dart';
 import 'package:ustadia_user_app/features/common/presentation/bloc/section_detail_bloc/section_detail_bloc.dart';
@@ -155,7 +155,7 @@ class ListeningSectionPageState extends State<ListeningSectionPage> {
     }
     if (isReloadingAfterRedo) {
       if (state.status.isError) {
-        return Center(child: ReloadConntectionButton(onReloadConnection: requestSectionDetail));
+        return LoadErrorView(onRetry: requestSectionDetail);
       }
       if (!state.status.isSuccess ||
           state.detail == null ||

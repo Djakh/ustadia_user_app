@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:ustadia_user_app/assets/themes/app_colors.dart';
 import 'package:ustadia_user_app/assets/themes/style.dart';
-import 'package:ustadia_user_app/core/widgets/buttons/button.dart';
 import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/core/widgets/content_checkers/primary_content_checker.dart';
 import 'package:ustadia_user_app/core/widgets/loading/shimmer_list.dart';
 import 'package:ustadia_user_app/features/billing/data/models/billing_history_item_model.dart';
@@ -62,15 +62,8 @@ class SubscriptionHistoryPageState extends State<SubscriptionHistoryPage> {
                 style: Style.small3w4(context, color: TextColorRole.greyColor))
           ])));
 
-  Widget errorView(String message) => Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(message.tr(),
-            textAlign: TextAlign.center,
-            style: Style.small3w4(context, color: TextColorRole.greyColor)),
-        const SizedBox(height: 8),
-        Button.text(
-            onTap: () => historyBloc.add(const SubscriptionHistoryRequested()), text: 'Reload'.tr())
-      ]));
+  Widget errorView(String message) => LoadErrorView(
+      message: message, onRetry: () => historyBloc.add(const SubscriptionHistoryRequested()));
 
   Widget list(List<BillingHistoryItemModel> items) {
     final now = DateTime.now();

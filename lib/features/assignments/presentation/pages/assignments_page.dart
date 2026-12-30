@@ -124,6 +124,7 @@ class AssignmentsPageState extends State<AssignmentsPage> {
           isEmpty: (data) => data.isEmpty,
           keepDataOnLoading: false,
           empty: emptyState(context, 'No assignments found'),
+          onRetry: reloadAssignments,
           loading: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(height: 24),
             ShimmerBox(height: 40, width: 180, borderRadius: BorderRadius.all(Radius.circular(20))),

@@ -131,6 +131,7 @@ class LeaderboardPageState extends State<LeaderboardPage> {
           data: usersForSelectedRange,
           isEmpty: (users) => users.isEmpty,
           empty: Center(child: Text('No data found'.tr())),
+          onRetry: () => leaderboardBloc.add(const LeaderboardRequested()),
           loading: const Center(child: CircularProgressIndicator()),
           builder: (context, users) => dataView(users),
           listener: (context, state) {

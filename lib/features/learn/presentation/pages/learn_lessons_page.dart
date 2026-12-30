@@ -69,6 +69,7 @@ class LearnLessonsPageState extends State<LearnLessonsPage> {
         isEmpty: (lessons) => lessons.isEmpty,
         keepDataOnLoading: false,
         empty: Center(child: Text('No lessons found'.tr())),
+        onRetry: () => lessonsBloc.add(const LearnLessonsRequested()),
         loading: ShimmerList(
             itemCount: 5,
             itemHeight: 112,

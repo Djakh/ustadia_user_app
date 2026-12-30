@@ -193,6 +193,10 @@ void main() {
   });
 
   testWidgets('a load error offers a reload', (tester) async {
+    // The pencil repeats forever, so pumpAndSettle would never settle.
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     api.on('GET /students/billing/plans',
         const FakeResponse({'message': 'Server error'}, statusCode: 500));
 

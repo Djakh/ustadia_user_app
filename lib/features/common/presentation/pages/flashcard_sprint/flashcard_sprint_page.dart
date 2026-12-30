@@ -10,7 +10,7 @@ import 'package:ustadia_user_app/core/tutorial/tutorial_models.dart';
 import 'package:ustadia_user_app/core/tutorial/tutorial_presets.dart';
 import 'package:ustadia_user_app/core/widgets/buttons/button.dart';
 import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
-import 'package:ustadia_user_app/core/widgets/connection/reload_conntection_button.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/core/widgets/loading/primary_circular_progress_indicator.dart';
 import 'package:ustadia_user_app/features/common/data/models/flash_card_model/flash_card_model.dart';
 import 'package:ustadia_user_app/features/common/data/models/flash_card_model/flash_card_set_model.dart';
@@ -737,7 +737,7 @@ class FlashcardSprintPageState extends State<FlashcardSprintPage> {
           title: resolvedSectionModel?.title ?? 'Vocabulary'.tr(),
           onBack: () => context.pop(shouldRefreshParent ? true : null),
           isScrollable: false,
-          child: Center(child: ReloadConntectionButton(onReloadConnection: loadSectionDetail))));
+          child: LoadErrorView(onRetry: loadSectionDetail)));
 
   Widget get flashcardView => BlocConsumer<FlashcardStatusBloc, FlashcardStatusState>(
       bloc: statusBloc,

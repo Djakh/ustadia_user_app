@@ -10,6 +10,7 @@ import 'package:ustadia_user_app/core/network/api_url_resolver.dart';
 import 'package:ustadia_user_app/core/tutorial/guided_tutorial_page.dart';
 import 'package:ustadia_user_app/core/tutorial/tutorial_models.dart';
 import 'package:ustadia_user_app/core/tutorial/tutorial_presets.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/core/widgets/content_checkers/primary_content_checker.dart';
 import 'package:ustadia_user_app/core/widgets/loading/primary_circular_progress_indicator.dart';
 import 'package:ustadia_user_app/features/auth/data/datasources/auth_remote_data_source.dart';
@@ -254,6 +255,10 @@ class _ReelsPageState extends State<ReelsPage> with WidgetsBindingObserver {
       isEmpty: (posts) => posts.isEmpty,
       keepDataOnLoading: true,
       loading: loadingView,
+      errorBuilder: (message) => LoadErrorView(
+          message: message,
+          isOnDark: true,
+          onRetry: () => reelsBloc.add(const ReelsRequested())),
       empty: Center(
           child: Text('No reels yet'.tr(),
               style: Style.bodyw5(context).copyWith(color: AppColors.white))),

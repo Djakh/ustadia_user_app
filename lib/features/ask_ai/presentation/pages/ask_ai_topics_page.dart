@@ -78,6 +78,7 @@ class _AskAiTopicsPageState extends State<AskAiTopicsPage> {
               data: (s) => s.topics,
               isEmpty: (data) => data.isEmpty,
               empty: Center(child: Text('No topics found'.tr())),
+              onRetry: () => context.read<AskAiBloc>().add(const AskAiTopicsRequested()),
               loading: ShimmerList(
                   itemCount: 4,
                   itemHeight: 92,

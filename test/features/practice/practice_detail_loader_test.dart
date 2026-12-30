@@ -10,6 +10,10 @@ void main() {
   setUpAll(() => EasyLocalization.logger.enableLevels = []);
 
   testWidgets('a reload after an error shows the loader, then the content', (tester) async {
+    // The pencil repeats forever, so pumpAndSettle would never settle.
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     var request = Completer<String>();
     final router = GoRouter(routes: [
       GoRoute(

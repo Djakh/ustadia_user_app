@@ -10,6 +10,7 @@ import 'package:ustadia_user_app/core/network/api_url_resolver.dart';
 import 'package:ustadia_user_app/core/widgets/cached_images/avatars/user_avatar.dart';
 import 'package:ustadia_user_app/core/widgets/cached_images/cached_images_primary/cached_image_primary.dart';
 import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/core/widgets/loading/primary_circular_progress_indicator.dart';
 import 'package:ustadia_user_app/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:ustadia_user_app/features/reels/data/models/reel_post_model.dart';
@@ -195,14 +196,7 @@ class _ReelUserProfilePageState extends State<ReelUserProfilePage> {
         ]));
   }
 
-  Widget errorView(String message) => Center(
-      child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(message, textAlign: TextAlign.center, style: Style.bodyw4(context)),
-            const SizedBox(height: 12),
-            TextButton(onPressed: reloadProfile, child: Text('Retry'.tr()))
-          ])));
+  Widget errorView(String? message) => LoadErrorView(message: message, onRetry: reloadProfile);
 
   Widget content(ReelUserProfileState state) {
     if (!socialSettings.publicProfilesEnabled) {
@@ -216,7 +210,7 @@ class _ReelUserProfilePageState extends State<ReelUserProfilePage> {
       return const PrimaryLoadingIndicator(height: 30, width: 30);
     }
     if (state.status.isError && state.user == null && state.posts.isEmpty) {
-      return errorView(state.errorMessage ?? 'Something went wrong'.tr());
+      return errorView(state.errorMessage);
     }
     return profileView(state);
   }

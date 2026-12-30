@@ -9,7 +9,7 @@ import 'package:ustadia_user_app/assets/themes/style.dart';
 import 'package:ustadia_user_app/core/extensions/build_context_extension.dart';
 import 'package:ustadia_user_app/core/network/dio_error_message.dart';
 import 'package:ustadia_user_app/core/widgets/buttons/button.dart';
-import 'package:ustadia_user_app/core/widgets/connection/reload_conntection_button.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/core/widgets/loading/primary_circular_progress_indicator.dart';
 import 'package:ustadia_user_app/features/assignments/data/datasources/assignments_remote_data_source.dart';
 import 'package:ustadia_user_app/features/common/data/models/section_model/section_model.dart';
@@ -340,7 +340,7 @@ class _QuizResultComponentState extends State<QuizResultComponent> {
 
   Widget loadingView() => const Center(child: PrimaryLoadingIndicator());
 
-  Widget errorView() => Center(child: ReloadConntectionButton(onReloadConnection: loadStats));
+  Widget errorView() => LoadErrorView(onRetry: loadStats);
 
   Widget content(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
         return SingleChildScrollView(

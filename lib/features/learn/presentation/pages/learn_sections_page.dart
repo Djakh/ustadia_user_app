@@ -134,6 +134,8 @@ class LearnSectionsPageState extends State<LearnSectionsPage> {
           isEmpty: (sections) => sections.isEmpty,
           keepDataOnLoading: false,
           empty: Center(child: Text('No sections found'.tr())),
+          onRetry: () =>
+              sectionsBloc.add(LearnSectionsRequested(unitId: widget.params.unit.id)),
           loading: ShimmerList(
               itemCount: 6,
               itemHeight: 96,

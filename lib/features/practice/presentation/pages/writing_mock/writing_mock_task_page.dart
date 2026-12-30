@@ -6,7 +6,7 @@ import 'package:ustadia_user_app/assets/themes/style.dart';
 import 'package:ustadia_user_app/core/extensions/build_context_extension.dart';
 import 'package:ustadia_user_app/core/widgets/buttons/button.dart';
 import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
-import 'package:ustadia_user_app/core/widgets/connection/reload_conntection_button.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/core/widgets/inputs/input_field.dart';
 import 'package:ustadia_user_app/core/widgets/loading/primary_circular_progress_indicator.dart';
 import 'package:ustadia_user_app/features/common/presentation/widgets/components/section_timer_badge.dart';
@@ -204,9 +204,7 @@ class _WritingMockTaskPageState extends State<WritingMockTaskPage> with WidgetsB
   Widget content(BuildContext context, WritingMockTaskState state, {required bool isTyping}) {
     if (state.task != null) return taskView(context, state, isTyping: isTyping);
     if (state.status.isError) {
-      return Padding(
-          padding: const EdgeInsets.only(top: 80),
-          child: ReloadConntectionButton(onReloadConnection: cubit.load));
+      return LoadErrorView(onRetry: cubit.load);
     }
     return const Center(child: PrimaryLoadingIndicator());
   }
