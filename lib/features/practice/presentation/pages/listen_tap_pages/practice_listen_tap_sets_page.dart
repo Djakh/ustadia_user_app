@@ -79,6 +79,7 @@ class _PracticeListenTapSetsPageState extends State<PracticeListenTapSetsPage> {
           itemHeight: 92,
           padding: EdgeInsets.symmetric(vertical: 12),
           borderRadius: BorderRadius.all(Radius.circular(20))),
+      onRetry: reloadSets,
       empty: Center(child: Text('No listen & tap sets found'.tr())),
       builder: (context, sets) => setsList(context, sets));
 

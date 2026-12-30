@@ -5,7 +5,8 @@ import 'dart:math' as math;
 ///
 /// One screen usually fires several requests at once, so the paywall is opened
 /// only once per burst: never while it is already visible, never on auth pages
-/// (they replace the whole stack) and not again right after the student closed it.
+/// (they replace the whole stack) and not again right after the student closed it,
+/// unless they already moved on to another page.
 class SubscriptionExpiredHandler {
   final void Function(bool expired) openPaywall;
   final String Function() currentPath;
@@ -17,6 +18,7 @@ class SubscriptionExpiredHandler {
   int visiblePaywalls = 0;
   DateTime? pendingSince;
   DateTime? lastClosedAt;
+  String? lastClosedPath;
 
   SubscriptionExpiredHandler(
       {required this.openPaywall,
@@ -36,7 +38,9 @@ class SubscriptionExpiredHandler {
 
   bool get isCoolingDown {
     final closedAt = lastClosedAt;
-    return closedAt != null && clock().difference(closedAt) < reopenCooldown;
+    return closedAt != null &&
+        currentPath() == lastClosedPath &&
+        clock().difference(closedAt) < reopenCooldown;
   }
 
   void handle([bool expired = true]) {
@@ -55,12 +59,15 @@ class SubscriptionExpiredHandler {
 
   void paywallHidden() {
     visiblePaywalls = math.max(0, visiblePaywalls - 1);
-    if (visiblePaywalls == 0) lastClosedAt = clock();
+    if (visiblePaywalls > 0) return;
+    lastClosedAt = clock();
+    lastClosedPath = currentPath();
   }
 
   /// After a successful purchase nothing should hold the next paywall back.
   void reset() {
     pendingSince = null;
     lastClosedAt = null;
+    lastClosedPath = null;
   }
 }

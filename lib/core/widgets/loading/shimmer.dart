@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 class Shimmer extends StatefulWidget {
+  static const sweepDuration = Duration(milliseconds: 1200);
+
   final Widget child;
   final Duration duration;
 
-  const Shimmer({super.key, required this.child, this.duration = const Duration(milliseconds: 400)});
+  const Shimmer({super.key, required this.child, this.duration = sweepDuration});
 
   static double? progressOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_ShimmerData>()?.progress;

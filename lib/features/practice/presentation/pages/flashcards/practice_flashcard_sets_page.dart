@@ -81,6 +81,7 @@ class _PracticeFlashcardSetsPageState extends State<PracticeFlashcardSetsPage> {
           itemHeight: 92,
           padding: EdgeInsets.symmetric(vertical: 12),
           borderRadius: BorderRadius.all(Radius.circular(20))),
+      onRetry: reloadSets,
       empty: Center(child: Text('No flashcard sets found'.tr())),
       builder: (context, sets) => setsList(context, sets));
 

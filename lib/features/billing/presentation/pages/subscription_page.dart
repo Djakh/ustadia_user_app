@@ -62,6 +62,10 @@ class SubscriptionPageState extends State<SubscriptionPage> {
 
   /// --- Methods ---
 
+  /// Always the main page, never the previous one: the screen under the paywall
+  /// failed with 402 and would only show its error.
+  void goHome() => context.go(dashboardRoute);
+
   Future<void> reload() {
     final completer = Completer<void>();
     subscriptionBloc.add(SubscriptionRequested(showLoading: false, completer: completer));
@@ -291,7 +295,15 @@ class SubscriptionPageState extends State<SubscriptionPage> {
               children: [Expanded(child: content(context, state)), bottomPanel(context, state)]));
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-      body:
-          PrimaryBackground(title: 'Subscription'.tr(), isScrollable: false, child: body(context)));
+  Widget build(BuildContext context) => PopScope<void>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) goHome();
+      },
+      child: Scaffold(
+          body: PrimaryBackground(
+              title: 'Subscription'.tr(),
+              isScrollable: false,
+              onBack: goHome,
+              child: body(context))));
 }

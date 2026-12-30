@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:ustadia_user_app/assets/themes/app_colors.dart';
 import 'package:ustadia_user_app/assets/themes/style.dart';
 import 'package:ustadia_user_app/core/extensions/build_context_extension.dart';
+import 'package:ustadia_user_app/core/network/dio_error_message.dart';
 import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/core/widgets/loading/primary_circular_progress_indicator.dart';
 import 'package:ustadia_user_app/features/mock_exam/data/datasources/mock_exam_remote_data_source.dart';
 import 'package:ustadia_user_app/features/mock_exam/data/models/mock_exam_attempt_model.dart';
@@ -29,8 +31,14 @@ class MockExamHistoryPageState extends State<MockExamHistoryPage> {
   Future<List<MockExamHistoryModel>> fetchHistory() =>
       sl<MockExamRemoteDataSource>().fetchAllMockExamHistory();
 
+  void retry() => setState(() {
+        historyFuture = fetchHistory();
+      });
+
   Future<void> refreshHistory() async {
-    setState(() => historyFuture = fetchHistory());
+    setState(() {
+      historyFuture = fetchHistory();
+    });
     await historyFuture;
   }
 
@@ -113,12 +121,6 @@ class MockExamHistoryPageState extends State<MockExamHistoryPage> {
             itemBuilder: (context, index) => historyTile(context, history[index])));
   }
 
-  Widget errorContent(Object? error) => Center(
-      child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(error?.toString() ?? 'Request failed. Please try again.'.tr(),
-              textAlign: TextAlign.center)));
-
   @override
   Widget build(BuildContext context) => Scaffold(
       backgroundColor: context.cs.surface,
@@ -131,7 +133,10 @@ class MockExamHistoryPageState extends State<MockExamHistoryPage> {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: PrimaryLoadingIndicator());
                 }
-                if (snapshot.hasError) return errorContent(snapshot.error);
+                if (snapshot.hasError) {
+                  return LoadErrorView(
+                      message: DioErrorMessage.fromUnknown(snapshot.error!), onRetry: retry);
+                }
                 return historyList(snapshot.data ?? const []);
               })));
 }

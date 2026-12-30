@@ -76,7 +76,7 @@ class AssignmentSectionCard extends StatelessWidget {
                         style: Style.small2w4(context, color: TextColorRole.greyColor))
                   ]),
                   const SizedBox(width: 8),
-                  Text('{count} Q'.tr(namedArgs: {'count': '${section.questions.length}'}),
+                  Text('{count} Q'.tr(namedArgs: {'count': '${section.questions.isNotEmpty ? section.questions.length : section.totalQuestions}'}),
                       style: Style.small2w5(context).copyWith(color: AppColors.gray400))
                 ]
               ])

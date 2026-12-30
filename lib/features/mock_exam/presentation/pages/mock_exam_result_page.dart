@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:ustadia_user_app/assets/themes/app_colors.dart';
 import 'package:ustadia_user_app/assets/themes/style.dart';
 import 'package:ustadia_user_app/core/extensions/build_context_extension.dart';
+import 'package:ustadia_user_app/core/network/dio_error_message.dart';
 import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/core/widgets/loading/primary_circular_progress_indicator.dart';
 import 'package:ustadia_user_app/features/mock_exam/data/datasources/mock_exam_remote_data_source.dart';
 import 'package:ustadia_user_app/features/mock_exam/data/models/mock_exam_attempt_model.dart';
@@ -35,7 +37,8 @@ class MockExamResultPageState extends State<MockExamResultPage> {
   void initState() {
     super.initState();
     resultFuture = fetchResult();
-    resultFuture.then((_) => refreshMockExamList());
+    // The page itself shows the error.
+    resultFuture.then((_) => refreshMockExamList(), onError: (Object _) {});
   }
 
   void refreshMockExamList() {
@@ -46,8 +49,14 @@ class MockExamResultPageState extends State<MockExamResultPage> {
   Future<MockExamResultModel> fetchResult() => sl<MockExamRemoteDataSource>()
       .fetchMockExamResult(mockExamId: widget.mockExamId, attemptId: widget.attemptId);
 
+  void retry() => setState(() {
+        resultFuture = fetchResult();
+      });
+
   Future<void> refreshResult() async {
-    setState(() => resultFuture = fetchResult());
+    setState(() {
+      resultFuture = fetchResult();
+    });
     await resultFuture;
   }
 
@@ -192,11 +201,11 @@ class MockExamResultPageState extends State<MockExamResultPage> {
         const SizedBox(height: 80)
       ]));
 
-  Widget errorContent(BuildContext context, Object? error) => Center(
-      child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(error?.toString() ?? 'Request failed. Please try again.'.tr(),
-              textAlign: TextAlign.center)));
+  Widget errorContent(Object? error) => LoadErrorView(
+      message: error == null
+          ? 'Request failed. Please try again.'
+          : DioErrorMessage.fromUnknown(error),
+      onRetry: retry);
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -211,9 +220,9 @@ class MockExamResultPageState extends State<MockExamResultPage> {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: PrimaryLoadingIndicator());
                 }
-                if (snapshot.hasError) return errorContent(context, snapshot.error);
+                if (snapshot.hasError) return errorContent(snapshot.error);
                 final result = snapshot.data;
-                if (result == null) return errorContent(context, null);
+                if (result == null) return errorContent(null);
                 return resultContent(context, result);
               })));
 }

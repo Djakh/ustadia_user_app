@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ustadia_user_app/core/services/subscription_expired_handler.dart';
+import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
 import 'package:ustadia_user_app/features/billing/data/datasources/billing_remote_data_source.dart';
 import 'package:ustadia_user_app/features/billing/data/services/payment_order_poller.dart';
 import 'package:ustadia_user_app/features/billing/data/services/subscription_store.dart';
@@ -65,6 +66,8 @@ void main() {
               body: TextButton(
                   onPressed: () => context.push(subscriptionRoute, extra: params),
                   child: const Text('open-subscription')))),
+      GoRoute(
+          path: dashboardRoute, builder: (_, __) => const Scaffold(body: Text('main-page'))),
       GoRoute(
           path: subscriptionRoute,
           builder: (_, state) => SubscriptionPage(params: state.extra as SubscriptionPageParams),
@@ -164,6 +167,29 @@ void main() {
 
     expect(handler.isPaywallVisible, isFalse);
     expect(handler.isCoolingDown, isTrue);
+  });
+
+  for (final isExpired in [true, false]) {
+    testWidgets('system back opens the main page (expired: $isExpired)', (tester) async {
+      await pumpPage(tester, params: SubscriptionPageParams(isExpired: isExpired));
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('main-page'), findsOneWidget);
+      expect(find.text('open-subscription', skipOffstage: false), findsNothing);
+      expect(handler.isPaywallVisible, isFalse);
+    });
+  }
+
+  testWidgets('the header back button opens the main page', (tester) async {
+    await pumpPage(tester);
+
+    await tester.tap(find.descendant(
+        of: find.byType(PrimaryBackground), matching: find.byType(InkWell)).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('main-page'), findsOneWidget);
   });
 
   testWidgets('a load error offers a reload', (tester) async {

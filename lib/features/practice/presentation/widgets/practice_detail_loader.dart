@@ -31,7 +31,9 @@ class _PracticeDetailLoaderState<T> extends State<PracticeDetailLoader<T>> {
     detailFuture = widget.load();
   }
 
-  void reload() => setState(() => detailFuture = widget.load());
+  void reload() => setState(() {
+        detailFuture = widget.load();
+      });
 
   Widget waitingView(BuildContext context, {Object? error}) => Scaffold(
       backgroundColor: context.cs.surface,
@@ -51,7 +53,9 @@ class _PracticeDetailLoaderState<T> extends State<PracticeDetailLoader<T>> {
   Widget build(BuildContext context) => FutureBuilder<T>(
       future: detailFuture,
       builder: (context, snapshot) {
-        if (snapshot.hasData) return widget.builder(snapshot.requireData);
-        return waitingView(context, error: snapshot.error);
+        // While a reload runs the snapshot still holds the previous error.
+        if (snapshot.connectionState != ConnectionState.done) return waitingView(context);
+        if (snapshot.hasError) return waitingView(context, error: snapshot.error);
+        return widget.builder(snapshot.requireData);
       });
 }

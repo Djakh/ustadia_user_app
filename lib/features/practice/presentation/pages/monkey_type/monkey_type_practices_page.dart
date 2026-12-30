@@ -81,6 +81,7 @@ class _MonkeyTypePracticesPageState extends State<MonkeyTypePracticesPage> {
           itemHeight: 92,
           padding: EdgeInsets.symmetric(vertical: 12),
           borderRadius: BorderRadius.all(Radius.circular(20))),
+      onRetry: reloadPractices,
       empty: Center(child: Text('No monkey type practices found'.tr())),
       builder: (context, practices) => practicesList(context, practices));
 

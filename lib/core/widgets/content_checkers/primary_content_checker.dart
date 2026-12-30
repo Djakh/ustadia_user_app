@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ustadia_user_app/core/enums/status.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/core/widgets/loading/primary_circular_progress_indicator.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -17,6 +18,9 @@ class BlocStatusView<B extends StateStreamable<S>, S, T> extends StatelessWidget
   final Widget? loading;
   final Widget? empty;
   final Widget Function(String message)? errorBuilder;
+
+  /// Adds a reload button to the default error view.
+  final VoidCallback? onRetry;
   final Widget? invalid;
   final bool keepDataOnLoading;
 
@@ -38,6 +42,7 @@ class BlocStatusView<B extends StateStreamable<S>, S, T> extends StatelessWidget
     this.loading,
     this.empty,
     this.errorBuilder,
+    this.onRetry,
     this.invalid,
     this.listener,
     this.listenWhen,
@@ -67,7 +72,7 @@ class BlocStatusView<B extends StateStreamable<S>, S, T> extends StatelessWidget
 
         if (status.isError) {
           final msg = errorOf(state) ?? 'Something went wrong';
-          return errorBuilder != null ? errorBuilder!(msg) : Center(child: Text(msg));
+          return errorBuilder?.call(msg) ?? LoadErrorView(message: msg, onRetry: onRetry);
         }
 
         final value = data(state);

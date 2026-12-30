@@ -37,7 +37,7 @@ class ShimmerBoxState extends State<ShimmerBox> with SingleTickerProviderStateMi
     super.didChangeDependencies();
     if (animationController != null || Shimmer.progressOf(context) != null) return;
     animationController =
-        AnimationController(vsync: this, duration: const Duration(milliseconds: 700))
+        AnimationController(vsync: this, duration: Shimmer.sweepDuration)
           ..repeat();
     animation = CurvedAnimation(parent: animationController!, curve: Curves.linear);
   }
@@ -46,6 +46,17 @@ class ShimmerBoxState extends State<ShimmerBox> with SingleTickerProviderStateMi
   void dispose() {
     animationController?.dispose();
     super.dispose();
+  }
+
+  /// Sweeps from left to right. It is out of the box at both ends of the
+  /// animation, so the repeat has no visible jump.
+  LinearGradient highlight(double progress) {
+    final center = -2 + 4 * progress;
+    return LinearGradient(
+        begin: Alignment(center - 1, 0),
+        end: Alignment(center + 1, 0),
+        colors: [widget.baseColor, widget.highlightColor, widget.baseColor],
+        stops: const [0.2, 0.5, 0.8]);
   }
 
   @override
@@ -59,12 +70,7 @@ class ShimmerBoxState extends State<ShimmerBox> with SingleTickerProviderStateMi
     final progress = Shimmer.progressOf(context);
     if (progress != null) {
       return ShaderMask(
-          shaderCallback: (rect) => LinearGradient(
-                  begin: Alignment(-1 - progress, 0),
-                  end: Alignment(1 + progress, 0),
-                  colors: [widget.baseColor, widget.highlightColor, widget.baseColor],
-                  stops: const [0.2, 0.5, 0.8])
-              .createShader(rect),
+          shaderCallback: (rect) => highlight(progress).createShader(rect),
           blendMode: BlendMode.srcATop,
           child: box);
     }
@@ -77,12 +83,7 @@ class ShimmerBoxState extends State<ShimmerBox> with SingleTickerProviderStateMi
         builder: (context, child) {
           final value = animated.value;
           return ShaderMask(
-              shaderCallback: (rect) => LinearGradient(
-                      begin: Alignment(-1 - value, 0),
-                      end: Alignment(1 + value, 0),
-                      colors: [widget.baseColor, widget.highlightColor, widget.baseColor],
-                      stops: const [0.2, 0.5, 0.8])
-                  .createShader(rect),
+              shaderCallback: (rect) => highlight(value).createShader(rect),
               blendMode: BlendMode.srcATop,
               child: child);
         },

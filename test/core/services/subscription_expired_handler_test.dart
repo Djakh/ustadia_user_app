@@ -73,6 +73,18 @@ void main() {
     expect(opened, 2);
   });
 
+  test('opens at once when the student moves on to another paid page', () {
+    handler
+      ..handle()
+      ..paywallShown()
+      ..paywallHidden();
+
+    path = '/home/practice/writing-mock';
+    handler.handle();
+
+    expect(opened, 2);
+  });
+
   test('a paywall that never appeared does not block forever', () {
     handler.handle();
 

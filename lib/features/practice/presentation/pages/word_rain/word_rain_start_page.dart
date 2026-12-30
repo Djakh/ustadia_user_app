@@ -39,7 +39,11 @@ class WordRainStartPageState extends State<WordRainStartPage> {
   /// set on other devices.
   Future<void> syncWithServer() async {
     final wordsChanged = await sl<WordRainWordsSource>().refresh();
-    if (wordsChanged && mounted) setState(() => wordsFuture = sl<WordRainWordsSource>().load());
+    if (wordsChanged && mounted) {
+      setState(() {
+        wordsFuture = sl<WordRainWordsSource>().load();
+      });
+    }
     if (!sl.isRegistered<WordRainSync>()) return;
     final sync = sl<WordRainSync>();
     await sync.flush();
@@ -72,7 +76,9 @@ class WordRainStartPageState extends State<WordRainStartPage> {
     if (mounted) setState(() {});
   }
 
-  void retry() => setState(() => wordsFuture = sl<WordRainWordsSource>().load());
+  void retry() => setState(() {
+        wordsFuture = sl<WordRainWordsSource>().load();
+      });
 
   /// --- Widgets ---
 
@@ -215,7 +221,9 @@ class WordRainStartPageState extends State<WordRainStartPage> {
             child: FutureBuilder<List<WordRainWord>>(
               future: wordsFuture,
               builder: (context, snapshot) {
-                if (snapshot.hasError) return error;
+                // While a retry runs the snapshot still holds the previous error.
+                final isWaiting = snapshot.connectionState != ConnectionState.done;
+                if (snapshot.hasError && !isWaiting) return error;
                 final words = snapshot.data;
                 if (words == null) {
                   return const Padding(

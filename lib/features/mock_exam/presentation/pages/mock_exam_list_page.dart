@@ -148,6 +148,7 @@ class MockExamListPageState extends State<MockExamListPage> {
                   itemHeight: 96,
                   padding: Style.paddingPrimary,
                   borderRadius: Style.border20),
+              onRetry: reloadExams,
               empty: Center(child: Text('No mock exams found'.tr())),
               builder: (context, exams) => examsList(context, exams, examsBloc.state));
 

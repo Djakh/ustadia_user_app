@@ -307,6 +307,14 @@ Widget _tutorialPage({
 }) =>
     GuidedTutorialPage(pageId: pageId, steps: steps, child: child);
 
+/// Path of the page on screen. `currentConfiguration.uri` alone ignores pages
+/// opened with `push`.
+String currentRoutePath() {
+  final configuration = appRouter.routerDelegate.currentConfiguration;
+  final match = configuration.lastOrNull;
+  return match is ImperativeRouteMatch ? match.matches.uri.path : configuration.uri.path;
+}
+
 final appRouter = GoRouter(
   navigatorKey: _rootKey,
   initialLocation: splashRoute,

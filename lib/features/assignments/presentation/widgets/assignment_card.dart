@@ -29,8 +29,10 @@ class AssignmentCard extends StatelessWidget {
 
   String get timeLimitLabel => assignment.timeLimit > 0 ? '${assignment.timeLimit}m' : '-';
 
-  String get sectionCountLabel =>
-      assignment.sections.length == 1 ? '1 section' : '${assignment.sections.length} sections';
+  // The list endpoint sends only `sectionCount`, not the sections themselves
+  int get _sectionCount =>
+      assignment.sections.isNotEmpty ? assignment.sections.length : assignment.sectionCount;
+  String get sectionCountLabel => _sectionCount == 1 ? '1 section' : '$_sectionCount sections';
 
   bool get hasProgress => assignment.progress > 0;
 

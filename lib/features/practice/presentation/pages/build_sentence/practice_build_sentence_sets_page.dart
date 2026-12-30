@@ -81,6 +81,7 @@ class _PracticeBuildSentenceSetsPageState extends State<PracticeBuildSentenceSet
           itemHeight: 92,
           padding: EdgeInsets.symmetric(vertical: 12),
           borderRadius: BorderRadius.all(Radius.circular(20))),
+      onRetry: reloadSets,
       empty: Center(child: Text('No sentence builder sets found'.tr())),
       builder: (context, sets) => setsList(context, sets));
 

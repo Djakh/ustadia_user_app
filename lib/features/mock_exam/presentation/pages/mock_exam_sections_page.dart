@@ -8,6 +8,7 @@ import 'package:ustadia_user_app/assets/themes/style.dart';
 import 'package:ustadia_user_app/core/extensions/build_context_extension.dart';
 import 'package:ustadia_user_app/core/widgets/buttons/button.dart';
 import 'package:ustadia_user_app/core/widgets/cards/primary_background.dart';
+import 'package:ustadia_user_app/core/widgets/connection/load_error_view.dart';
 import 'package:ustadia_user_app/core/widgets/loading/shimmer_list.dart';
 import 'package:ustadia_user_app/features/common/data/models/flash_card_model/flash_card_set_model.dart';
 import 'package:ustadia_user_app/features/common/data/models/section_model/section_model.dart';
@@ -477,7 +478,8 @@ class MockExamSectionsPageState extends State<MockExamSectionsPage> {
           borderRadius: BorderRadius.all(Radius.circular(20)));
     }
     if (state.status.isError) {
-      return Center(child: Text(state.errorMessage ?? 'Request failed. Please try again.'.tr()));
+      return LoadErrorView(
+          message: state.errorMessage ?? 'Request failed. Please try again.', onRetry: loadAttempt);
     }
     final attempt = state.attempt;
     if (attempt == null || attempt.components.isEmpty) {

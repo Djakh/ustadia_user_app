@@ -90,7 +90,8 @@ import 'core/network/dio_client.dart';
 
 final sl = GetIt.instance;
 
-const apiBaseUrl = 'https://backend.ustadia.com';
+// Override for local runs: --dart-define=API_BASE_URL=http://10.0.2.2:3000
+const apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'https://backend.ustadia.com');
 //const apiBaseUrl ='https://dev.backend.ustadia.com';
 
 Future<void> initDependencies() async {
@@ -104,7 +105,7 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<SubscriptionExpiredHandler>(() => SubscriptionExpiredHandler(
       openPaywall: (expired) => appRouter.push(subscriptionRoute,
           extra: SubscriptionPageParams(isExpired: expired)),
-      currentPath: () => appRouter.routerDelegate.currentConfiguration.uri.path,
+      currentPath: currentRoutePath,
       ignoredPaths: const {splashRoute, onboardingRoute, loginRoute, otpRoute, signUpRoute}));
   sl.registerLazySingleton<Dio>(createApiDio);
 
